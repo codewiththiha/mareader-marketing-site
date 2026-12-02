@@ -1,0 +1,200 @@
+/* MMPay donation panel, scoped so it never restyles the rest of Support. */
+.mmpay {
+  --mp-warn: #a8472c;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  width: 100%;
+}
+.dark .mmpay {
+  --mp-warn: #f0a087;
+}
+
+.mmpay .mp-donate {
+  padding: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+.mmpay .mp-label {
+  margin: 0 0 10px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--fg2);
+}
+.mmpay .mp-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 10px;
+}
+.mmpay .mp-field {
+  display: flex;
+  align-items: center;
+  height: 52px;
+  padding: 0 18px;
+  border-radius: 16px;
+  border: 1px solid var(--hair);
+  background: var(--card2);
+}
+.mmpay .mp-field:focus-within {
+  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
+}
+.mmpay .mp-field input {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: 18px;
+  font-variant-numeric: tabular-nums;
+  color: var(--fg);
+  outline: none;
+}
+.mmpay .mp-suffix {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--fg2);
+}
+.mmpay .mp-hint {
+  margin: 8px 2px 0;
+  font-size: 13px;
+  color: var(--fg2);
+}
+.mmpay .mp-center {
+  margin: 0;
+  text-align: center;
+}
+.mmpay .mp-warn {
+  margin: 8px 2px 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--mp-warn);
+}
+.mmpay .mp-notice {
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--gold-soft);
+  font-size: 14px;
+  color: var(--fg);
+}
+.mmpay .mp-waiting {
+  padding: 20px 24px;
+}
+.mmpay .mp-powered {
+  margin: 0;
+  text-align: center;
+  font-size: 12.5px;
+  color: var(--fg2);
+}
+.mmpay .mp-powered img {
+  height: 16px;
+  vertical-align: -3px;
+  margin-right: 6px;
+}
+
+.mmpay.mp-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(11, 11, 13, 0.55);
+}
+.mmpay .mp-modal {
+  width: min(400px, 100%);
+  max-height: calc(100vh - 40px);
+  overflow-y: auto;
+  padding: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: center;
+  text-align: center;
+  position: relative;
+}
+.mmpay .mp-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  justify-content: space-between;
+}
+.mmpay .mp-logo {
+  height: 40px;
+}
+.mmpay .mp-qr {
+  padding: 14px;
+  border-radius: 20px;
+  background: #fff;
+  color: #1d1a15;
+  border: 1px solid var(--hair);
+}
+.mmpay .mp-amount {
+  font-family: var(--font-serif);
+  font-size: 34px;
+  font-weight: 500;
+  margin: 0;
+  font-variant-numeric: tabular-nums;
+}
+.mmpay .mp-dot {
+  width: 6px;
+  height: 6px;
+  margin-right: 8px;
+  border-radius: 999px;
+  background: var(--gold);
+}
+.mmpay .mp-rows {
+  width: 100%;
+  border-radius: 16px;
+  border: 1px solid var(--hair);
+  background: var(--card2);
+  padding: 4px 16px;
+  font-size: 13.5px;
+}
+.mmpay .mp-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--hair);
+}
+.mmpay .mp-row:last-child {
+  border-bottom: 0;
+}
+.mmpay .mp-row span:first-child {
+  color: var(--fg2);
+}
+.mmpay .mp-row code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px;
+  overflow-wrap: anywhere;
+  text-align: right;
+}
+.mmpay .mp-close {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--hair);
+  background: none;
+  color: var(--fg);
+  font: inherit;
+  cursor: pointer;
+}
+.mmpay .mp-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+}
+.mmpay .mp-done {
+  font-family: var(--font-serif);
+  font-size: 20px;
+  margin: 0;
+}

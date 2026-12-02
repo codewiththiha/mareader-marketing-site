@@ -8,6 +8,8 @@ import { defineConfig } from "vite";
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
+const MMPAY_API = process.env.MMPAY_API ?? "http://127.0.0.1:5181";
+
 export default defineConfig({
   base: "./",
   plugins: [svelte(), tailwindcss()],
@@ -18,10 +20,12 @@ export default defineConfig({
   },
   server: {
     host: "0.0.0.0",
-    allowedHosts: true
+    allowedHosts: true,
+    proxy: { "/api": MMPAY_API }
   },
   preview: {
     host: "0.0.0.0",
-    allowedHosts: true
+    allowedHosts: true,
+    proxy: { "/api": MMPAY_API }
   }
 });

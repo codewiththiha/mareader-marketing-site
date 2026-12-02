@@ -127,7 +127,7 @@ test("the myanmar question flips the panel", async ({ page }) => {
   await expect(flip).toContainText("Are you from Myanmar?");
   await flip.click();
   await expect(page.locator('[data-testid="local-panel"]')).toBeVisible();
-  await expect(page.locator(".local-card")).toHaveCount(5);
+  await expect(page.getByTestId("preset-1000")).toBeVisible();
   await expect(page.locator('[data-testid="sup-flip"]')).toContainText("Prefer crypto?");
   await page.locator('[data-testid="sup-flip"]').click();
   await expect(page.locator('[data-testid="wallet-evm"]')).toBeVisible();

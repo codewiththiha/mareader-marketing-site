@@ -49,7 +49,7 @@
     `${String(Math.floor(remaining / 60)).padStart(2, "0")}:${String(remaining % 60).padStart(2, "0")}`
   );
 
-  // Moves the overlay to <body> so fixed positioning ignores animated ancestors.
+  // Moves the overlay to <body>, clear of animated ancestors.
   function portal(node: HTMLElement) {
     document.body.appendChild(node);
     return {

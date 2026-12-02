@@ -1,4 +1,4 @@
-// The single open donation; its QR is stored so a refresh never calls create again.
+// The open donation; its QR is kept so a refresh never creates again.
 export interface ActiveDonation {
   checkoutId: string;
   orderId: string;

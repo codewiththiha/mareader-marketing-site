@@ -42,7 +42,6 @@
     </a>
     <div class="hdr-right">
       <Pill
-        bare
         mode="nav"
         items={NAV}
         active={route}

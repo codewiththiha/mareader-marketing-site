@@ -78,21 +78,19 @@ test("the hero has no backdrop or gradient and keeps its responsive split layout
   expect(mobileCopy.y + mobileCopy.height).toBeLessThan(mobileArt.y);
 });
 
-test("navigation floats without a bar and keeps frosted pill controls", async ({ page }) => {
+test("navigation floats without a bar and uses the switch pill", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/", { waitUntil: "networkidle" });
   await expect(page.locator(".hdr-wash")).toHaveCount(0);
   await expect(page.locator(".hdr")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-  await expect(page.locator(".hdr .pill.bare")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  await expect(page.locator(".hdr-brand")).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
+  const nav = page.locator(".hdr .pill");
+  await expect(nav).toHaveCSS("border-top-style", "solid");
+  expect(await nav.evaluate((element) => getComputedStyle(element).backgroundColor)).not.toBe(
+    "rgba(0, 0, 0, 0)"
+  );
   const releases = page.locator(".hdr").getByRole("link", { name: "Releases" });
-  const glass = await releases.evaluate((element) => ({
-    background: getComputedStyle(element).backgroundColor,
-    blur: getComputedStyle(element).backdropFilter,
-    supported: CSS.supports("backdrop-filter", "blur(1px)")
-  }));
-  expect(glass.background).not.toBe("rgba(0, 0, 0, 0)");
-  if (glass.supported) expect(glass.blur).toContain("blur");
-
+  await expect(releases).toHaveCSS("backdrop-filter", "none");
   await page.locator('[data-preview="panes"]').evaluate((element) => {
     window.scrollTo(0, element.getBoundingClientRect().top + window.scrollY - 8);
   });

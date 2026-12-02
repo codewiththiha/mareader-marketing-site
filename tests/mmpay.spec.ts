@@ -61,11 +61,13 @@ test("create shows the MMPay modal with a 15-minute timer", async ({ page }) => 
   await openMyanmar(page);
   await page.getByTestId("preset-2500").click();
   await page.getByRole("button", { name: /Create payment/ }).click();
-  const modal = page.getByTestId("payment-modal");
+  const modal = page.getByTestId("payment-card");
   await expect(modal).toBeVisible();
+  await expect(page.getByRole("button", { name: /Create payment/ })).toHaveCount(0);
   await expect(modal).toContainText("2,500 MMK");
   await expect(modal).toContainText("Waiting for payment");
-  await expect(page.getByTestId("modal-timer")).toContainText(/Time left 1[45]:\d\d/);
+  await expect(page.getByTestId("modal-timer")).toHaveText(/^1[45]:\d\d$/);
   await expect(page.getByTestId("modal-order")).toHaveText("MRTEST000000001");
   await expect(modal).not.toContainText("Payment powered by MyanMyanPay");
+  await expect(page.getByTestId("payment-card").getByTestId("modal-timer")).toBeVisible();
 });

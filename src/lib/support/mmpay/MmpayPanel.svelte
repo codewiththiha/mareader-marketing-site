@@ -2,10 +2,10 @@
   // MmpayPanel — donate in kyat, one open MMPay payment at a time
   import { onMount } from "svelte";
   import DonateForm from "./DonateForm.svelte";
-  import PaymentModal from "./PaymentModal.svelte";
+  import PaymentCard from "./PaymentCard.svelte";
   import { ApiError, cancelOrder, createCheckout, getOrder, type OrderStatus } from "./api";
   import { clearActive, loadActive, saveActive, type ActiveDonation } from "./storage";
-  import { formatMMK, TIMER_SECONDS } from "./amount";
+  import { TIMER_SECONDS } from "./amount";
   import "./mmpay.css";
 
   const FINAL: OrderStatus[] = ["SUCCESS", "FAILED", "REFUNDED", "CANCELLED", "EXPIRED"];
@@ -13,13 +13,19 @@
   let active = $state<ActiveDonation | null>(null);
   let status = $state<OrderStatus>("PENDING");
   let transactionRefId = $state<string | null>(null);
-  let modalOpen = $state(false);
   let busy = $state(false);
   let notice = $state("");
   let now = $state(Date.now());
   let expiring = false;
 
   const pending = $derived(active !== null && status === "PENDING");
+  const FINAL_MESSAGES: Partial<Record<OrderStatus, string>> = {
+    SUCCESS: "Thank you. Your support keeps Mareader going.",
+    FAILED: "The payment did not go through. You can try again.",
+    REFUNDED: "This payment was refunded.",
+    CANCELLED: "This donation was cancelled.",
+    EXPIRED: "This QR has expired. Create a new payment for a fresh one."
+  };
   const remaining = $derived(active ? Math.max(0, Math.ceil((active.expiresAt - now) / 1000)) : 0);
 
   onMount(() => {
@@ -52,11 +58,13 @@
     transactionRefId = null;
     now = Date.now();
     saveActive(donation);
-    modalOpen = true;
   }
 
+  // Ends the open payment: the form returns and the outcome shows above it.
   function settle(next: OrderStatus) {
     status = next;
+    notice = FINAL_MESSAGES[next] ?? "";
+    active = null;
     clearActive();
   }
 
@@ -143,30 +151,11 @@
     }
     return "Could not reach the payment service. Try again.";
   }
-
-  function viewPending() {
-    modalOpen = true;
-  }
 </script>
 
 <div class="mmpay" data-testid="mmpay-panel">
-  <DonateForm {busy} hasPending={pending} onCreate={create} onView={viewPending} />
-
-  {#if notice}
-    <p class="mp-warn" role="alert" data-testid="notice">{notice}</p>
-  {/if}
-
-  {#if pending && !modalOpen && active}
-    <section class="card mp-waiting" data-testid="donation-card">
-      <p class="mp-notice">
-        You have a donation of {formatMMK(active.amount)} waiting for payment.
-      </p>
-      <button type="button" class="btn-primary" onclick={viewPending}>Show the QR</button>
-    </section>
-  {/if}
-
-  {#if modalOpen && active}
-    <PaymentModal
+  {#if pending && active}
+    <PaymentCard
       amount={active.amount}
       orderId={active.orderId}
       qr={active.qr}
@@ -174,8 +163,13 @@
       {transactionRefId}
       {remaining}
       {busy}
-      onClose={() => (modalOpen = false)}
       onCancel={cancel}
     />
+  {:else}
+    <DonateForm {busy} onCreate={create} />
+  {/if}
+
+  {#if notice}
+    <p class="mp-notice" role="status" data-testid="notice">{notice}</p>
   {/if}
 </div>

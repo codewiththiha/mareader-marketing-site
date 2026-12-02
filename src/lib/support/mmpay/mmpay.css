@@ -1,12 +1,10 @@
-/* MMPay donation panel, scoped so it never restyles the rest of Support. */
+/* MMPay donation card, scoped so it never restyles the rest of Support. */
 .mmpay {
   --mp-warn: #a8472c;
   display: flex;
   flex-direction: column;
   gap: 20px;
   width: 100%;
-}
-.mmpay:not(.mp-overlay) {
   max-width: 520px;
   margin-inline: auto;
 }
@@ -77,56 +75,24 @@
   color: var(--mp-warn);
 }
 .mmpay .mp-notice {
-  margin: 0 0 12px;
+  margin: 0;
   padding: 14px 16px;
   border-radius: 16px;
   background: var(--gold-soft);
   font-size: 14px;
   color: var(--fg);
 }
-.mmpay .mp-waiting {
-  padding: 20px 24px;
-}
 
-.mmpay.mp-overlay {
-  position: fixed;
-  inset: 0;
-  z-index: 50;
-  display: grid;
-  place-items: center;
-  padding: 20px;
-  background: rgba(11, 11, 13, 0.28);
-  -webkit-backdrop-filter: blur(8px) saturate(1.05);
-  backdrop-filter: blur(8px) saturate(1.05);
+/* The pending payment takes the amount card's place at the same width. */
+.mmpay .mp-pay {
+  gap: 22px;
 }
-.mmpay .mp-modal {
-  width: min(400px, 100%);
-  max-height: calc(100vh - 40px);
-  overflow-y: auto;
-  padding: 24px;
+.mmpay .mp-pay-head {
   display: flex;
-  flex-direction: column;
-  gap: 18px;
-  align-items: center;
-  text-align: center;
-  position: relative;
-}
-.mmpay .mp-modal-head {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  width: 100%;
+  flex-wrap: wrap;
+  align-items: flex-start;
   justify-content: space-between;
-}
-.mmpay .mp-logo {
-  height: 40px;
-}
-.mmpay .mp-qr {
-  padding: 14px;
-  border-radius: 20px;
-  background: #fff;
-  color: #1d1a15;
-  border: 1px solid var(--hair);
+  gap: 12px;
 }
 .mmpay .mp-amount {
   font-family: var(--font-serif);
@@ -141,6 +107,43 @@
   margin-right: 8px;
   border-radius: 999px;
   background: var(--gold);
+}
+.mmpay .mp-qr-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+.mmpay .mp-qr {
+  padding: 14px;
+  border-radius: 20px;
+  background: #fff;
+  color: #1d1a15;
+  border: 1px solid var(--hair);
+}
+.mmpay .mp-qr .qr {
+  color: #1d1a15;
+  width: 232px !important;
+  height: 232px !important;
+  max-width: 100%;
+  aspect-ratio: 1;
+}
+.mmpay .mp-timer-block {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+.mmpay .mp-timer-block .mp-label {
+  margin-bottom: 4px;
+}
+.mmpay .mp-timer {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 48px;
+  font-weight: 500;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
 }
 .mmpay .mp-rows {
   width: 100%;
@@ -169,97 +172,9 @@
   overflow-wrap: anywhere;
   text-align: right;
 }
-.mmpay .mp-close {
-  position: absolute;
-  top: 16px;
-  right: 16px;
-  width: 36px;
-  height: 36px;
-  border-radius: 999px;
-  border: 1px solid var(--hair);
-  background: none;
-  color: var(--fg);
-  font: inherit;
-  cursor: pointer;
-}
 .mmpay .mp-actions {
   display: flex;
   flex-direction: column;
   gap: 10px;
   width: 100%;
-}
-.mmpay .mp-done {
-  font-family: var(--font-serif);
-  font-size: 20px;
-  margin: 0;
-}
-
-/* Wide screens: QR on the left, details on the right, closer to square. */
-.mmpay .mp-split {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-}
-.mmpay .mp-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 18px;
-  width: 100%;
-  min-width: 0;
-}
-.mmpay .mp-qr {
-  color: #1d1a15;
-}
-.mmpay .mp-qr .qr {
-  color: #1d1a15;
-  width: 100% !important;
-  height: auto !important;
-  max-width: 300px;
-  aspect-ratio: 1;
-}
-.mmpay .mp-qr .qr svg {
-  width: 100%;
-  height: 100%;
-}
-@media (min-width: 720px) {
-  .mmpay .mp-modal {
-    width: min(780px, 100%);
-    padding: 28px 32px;
-    text-align: left;
-  }
-  .mmpay .mp-split {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    align-items: center;
-    gap: 32px;
-  }
-  .mmpay .mp-split.solo {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .mmpay .mp-side {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 14px;
-  }
-  .mmpay .mp-info {
-    align-items: stretch;
-    text-align: left;
-  }
-  .mmpay .mp-info .badge {
-    align-self: flex-start;
-  }
-  .mmpay .mp-info .mp-label,
-  .mmpay .mp-info .mp-amount {
-    text-align: left;
-  }
-  .mmpay .mp-info .mp-amount {
-    font-size: 40px;
-  }
-  .mmpay .mp-modal-head {
-    margin-bottom: -4px;
-  }
 }

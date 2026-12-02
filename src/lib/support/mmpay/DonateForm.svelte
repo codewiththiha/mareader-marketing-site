@@ -4,14 +4,10 @@
 
   let {
     busy = false,
-    hasPending = false,
-    onCreate,
-    onView
+    onCreate
   }: {
     busy?: boolean;
-    hasPending?: boolean;
     onCreate: (amount: number) => void;
-    onView: () => void;
   } = $props();
 
   const DECIMAL_MSG = "Kyat has no decimals. Enter whole numbers only.";
@@ -72,7 +68,6 @@
 
   function submit(e: SubmitEvent) {
     e.preventDefault();
-    if (hasPending) return onView();
     if (check.ok) onCreate(check.amount);
   }
 </script>
@@ -120,11 +115,9 @@
     {/if}
   </div>
 
-  <button type="submit" class="btn-primary" disabled={busy || (!hasPending && !check.ok)}>
+  <button type="submit" class="btn-primary" disabled={busy || !check.ok}>
     {#if busy}
       Preparing your QR…
-    {:else if hasPending}
-      View payment
     {:else}
       Create payment{check.ok ? ` · ${formatMMK(check.amount)}` : ""}
     {/if}

@@ -87,17 +87,6 @@
 .mmpay .mp-waiting {
   padding: 20px 24px;
 }
-.mmpay .mp-powered {
-  margin: 0;
-  text-align: center;
-  font-size: 12.5px;
-  color: var(--fg2);
-}
-.mmpay .mp-powered img {
-  height: 16px;
-  vertical-align: -3px;
-  margin-right: 6px;
-}
 
 .mmpay.mp-overlay {
   position: fixed;
@@ -106,7 +95,9 @@
   display: grid;
   place-items: center;
   padding: 20px;
-  background: rgba(11, 11, 13, 0.55);
+  background: rgba(11, 11, 13, 0.28);
+  -webkit-backdrop-filter: blur(8px) saturate(1.05);
+  backdrop-filter: blur(8px) saturate(1.05);
 }
 .mmpay .mp-modal {
   width: min(400px, 100%);
@@ -201,4 +192,74 @@
   font-family: var(--font-serif);
   font-size: 20px;
   margin: 0;
+}
+
+/* Wide screens: QR on the left, details on the right, closer to square. */
+.mmpay .mp-split {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+}
+.mmpay .mp-info {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  min-width: 0;
+}
+.mmpay .mp-qr {
+  color: #1d1a15;
+}
+.mmpay .mp-qr .qr {
+  color: #1d1a15;
+  width: 100% !important;
+  height: auto !important;
+  max-width: 300px;
+  aspect-ratio: 1;
+}
+.mmpay .mp-qr .qr svg {
+  width: 100%;
+  height: 100%;
+}
+@media (min-width: 720px) {
+  .mmpay .mp-modal {
+    width: min(780px, 100%);
+    padding: 28px 32px;
+    text-align: left;
+  }
+  .mmpay .mp-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 32px;
+  }
+  .mmpay .mp-split.solo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .mmpay .mp-side {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 14px;
+  }
+  .mmpay .mp-info {
+    align-items: stretch;
+    text-align: left;
+  }
+  .mmpay .mp-info .badge {
+    align-self: flex-start;
+  }
+  .mmpay .mp-info .mp-label,
+  .mmpay .mp-info .mp-amount {
+    text-align: left;
+  }
+  .mmpay .mp-info .mp-amount {
+    font-size: 40px;
+  }
+  .mmpay .mp-modal-head {
+    margin-bottom: -4px;
+  }
 }

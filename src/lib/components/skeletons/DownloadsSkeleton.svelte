@@ -1,5 +1,5 @@
 <script lang="ts">
-  // DownloadsSkeleton — mirrors the Downloads layout: intro, release line, systems and extras
+  // DownloadsSkeleton — mirrors the Downloads layout
   import "./skeleton.css";
   const systems = [0, 1, 2];
   const files = [0, 1];

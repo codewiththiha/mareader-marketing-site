@@ -1,5 +1,5 @@
 <script lang="ts">
-  // DonateForm — preset chips, a whole-kyat field, and the create or view action
+  // DonateForm — presets, a whole-kyat field, and create or view
   import { checkAmount, formatMMK, PRESETS, sanitize, MIN_AMOUNT } from "./amount";
 
   let {
@@ -34,7 +34,7 @@
     }
   }
 
-  // Once a decimal point is typed, later digits are ignored so they never join the whole number.
+  // After a decimal point, digits are ignored so they cannot join the whole.
   function onKeydown(e: KeyboardEvent) {
     if (e.key === "." || e.key === ",") {
       e.preventDefault();
@@ -109,7 +109,6 @@
         onkeydown={onKeydown}
         onblur={onBlur}
         oninput={onInput}
-        aria-describedby="donate-hint"
         data-testid="amount-input"
       />
       <span class="mp-suffix">MMK</span>
@@ -118,8 +117,6 @@
       <p class="mp-warn" role="alert" data-testid="decimal-warning">{warning}</p>
     {:else if minimumHint}
       <p class="mp-warn" role="alert" data-testid="minimum-warning">{minimumHint}</p>
-    {:else}
-      <p class="mp-hint" id="donate-hint">Whole kyat only. Minimum {formatMMK(MIN_AMOUNT)}.</p>
     {/if}
   </div>
 

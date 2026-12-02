@@ -4,6 +4,9 @@
   import Footer from "@/lib/components/Footer.svelte";
   import DownloadGuide from "@/lib/components/DownloadGuide.svelte";
   import Home from "@/lib/sections/Home.svelte";
+  import ReleasesSkeleton from "@/lib/components/skeletons/ReleasesSkeleton.svelte";
+  import SupportSkeleton from "@/lib/components/skeletons/SupportSkeleton.svelte";
+  import DownloadsSkeleton from "@/lib/components/skeletons/DownloadsSkeleton.svelte";
   import { router, type Route } from "@/lib/router.svelte";
   import { useTheme, applyThemeClass } from "@/lib/stores/theme.svelte";
   import { platform } from "@/lib/platform.svelte";
@@ -23,7 +26,16 @@
     support: "Support — Mareader"
   };
 
+  // Loads the other routes in idle time so they open without a visible wait.
+  function warmRoutes() {
+    void import("@/lib/sections/Releases.svelte");
+    void import("@/lib/sections/Support.svelte");
+    void import("@/lib/sections/Downloads.svelte");
+  }
+
   onMount(() => {
+    if ("requestIdleCallback" in window) requestIdleCallback(warmRoutes, { timeout: 2000 });
+    else setTimeout(warmRoutes, 800);
     theme.init();
     dark = theme.dark;
     applyThemeClass(dark);
@@ -56,7 +68,7 @@
       <div class="page" data-dir={dir}>
         {#if route === "downloads"}
           {#await import("@/lib/sections/Downloads.svelte")}
-            <div class="wrap page-pad route-loading" role="status">Opening downloads…</div>
+            <DownloadsSkeleton />
           {:then module}
             {@const Downloads = module.default}
             <Downloads />
@@ -67,7 +79,7 @@
           {/await}
         {:else if route === "releases"}
           {#await import("@/lib/sections/Releases.svelte")}
-            <div class="wrap page-pad route-loading" role="status">Opening release notes…</div>
+            <ReleasesSkeleton />
           {:then module}
             {@const Releases = module.default}
             <Releases />
@@ -78,7 +90,7 @@
           {/await}
         {:else if route === "support"}
           {#await import("@/lib/sections/Support.svelte")}
-            <div class="wrap page-pad route-loading" role="status">Opening support…</div>
+            <SupportSkeleton />
           {:then module}
             {@const Support = module.default}
             <Support />

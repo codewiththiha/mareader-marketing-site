@@ -1,5 +1,5 @@
 <script lang="ts">
-  // Qr — styled QR: pill modules, ring eyes, a mark in the middle
+  // Qr — plain square modules with square finders, and an optional centre mark
   import qrcode from "qrcode-generator";
   import type { Snippet } from "svelte";
 
@@ -17,17 +17,14 @@
     center?: Snippet;
   } = $props();
 
-  interface Rect {
-    x: number;
-    y: number;
-    w: number;
-  }
   interface Model {
     n: number;
-    rects: Rect[];
-    eyes: [number, number][];
+    dark: [number, number][];
   }
 
+  const GAP = 0.08;
+
+  // Finder patterns are drawn separately, so modules inside them are skipped.
   function build(text: string, level: "L" | "M" | "Q" | "H"): Model {
     const qr = qrcode(0, level);
     qr.addData(text, "Byte");
@@ -35,34 +32,23 @@
     const n = qr.getModuleCount();
     const inFinder = (r: number, c: number) =>
       (r < 8 && c < 8) || (r < 8 && c >= n - 8) || (r >= n - 8 && c < 8);
-    const rects: Rect[] = [];
+    const dark: [number, number][] = [];
     for (let r = 0; r < n; r++) {
-      let c = 0;
-      while (c < n) {
-        if (qr.isDark(r, c) && !inFinder(r, c)) {
-          let w = 1;
-          while (c + w < n && qr.isDark(r, c + w) && !inFinder(r, c + w)) w++;
-          rects.push({ x: c, y: r, w });
-          c += w;
-        } else {
-          c++;
-        }
+      for (let c = 0; c < n; c++) {
+        if (qr.isDark(r, c) && !inFinder(r, c)) dark.push([c, r]);
       }
     }
-    return {
-      n,
-      rects,
-      eyes: [
-        [0, 0],
-        [n - 7, 0],
-        [0, n - 7]
-      ]
-    };
+    return { n, dark };
   }
 
   let model = $derived(build(value, ec));
-  let view = $derived(-2.6);
-  let span = $derived(model.n + 5.2);
+  let view = $derived(-1);
+  let span = $derived(model.n + 2);
+  const finders: [number, number][] = $derived([
+    [0, 0],
+    [model.n - 7, 0],
+    [0, model.n - 7]
+  ]);
 </script>
 
 <div class="qr" style="width:{size}px;height:{size}px">
@@ -72,25 +58,25 @@
     height={size}
     role="img"
     aria-label={label}
+    shape-rendering="crispEdges"
   >
-    <g fill="currentColor" shape-rendering="geometricPrecision">
-      {#each model.rects as r (r.y * model.n + r.x)}
-        <rect x={r.x} y={r.y} width={r.w} height="1" rx="0.5"></rect>
+    <g fill="currentColor">
+      {#each model.dark as [x, y] (y * model.n + x)}
+        <rect x={x + GAP / 2} y={y + GAP / 2} width={1 - GAP} height={1 - GAP}></rect>
       {/each}
     </g>
     <g fill="none" stroke="currentColor" stroke-width="1">
-      {#each model.eyes as [ex, ey] (ex * 100 + ey)}
-        <rect x={ex + 0.5} y={ey + 0.5} width="6" height="6" rx="1.8"></rect>
+      {#each finders as [ex, ey] (ex * 100 + ey)}
+        <rect x={ex + 0.5} y={ey + 0.5} width="6" height="6"></rect>
       {/each}
     </g>
     <g fill="currentColor">
-      {#each model.eyes as [ex, ey] (ex * 100 + ey + 1)}
-        <rect x={ex + 2.05} y={ey + 2.05} width="2.9" height="2.9" rx="1"></rect>
+      {#each finders as [ex, ey] (ex * 100 + ey + 1)}
+        <rect x={ex + 2} y={ey + 2} width="3" height="3"></rect>
       {/each}
     </g>
   </svg>
   {#if center}
     <span class="qr-center">{@render center()}</span>
   {/if}
-  <span class="qr-scan" aria-hidden="true"></span>
 </div>

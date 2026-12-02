@@ -6,6 +6,10 @@
   gap: 20px;
   width: 100%;
 }
+.mmpay:not(.mp-overlay) {
+  max-width: 520px;
+  margin-inline: auto;
+}
 .dark .mmpay {
   --mp-warn: #f0a087;
 }

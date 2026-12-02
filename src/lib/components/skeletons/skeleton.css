@@ -1,0 +1,99 @@
+/* Route skeletons reuse the real layout classes; only the blocks are placeholders. */
+.sk {
+  display: block;
+  background: color-mix(in srgb, var(--fg) 9%, transparent);
+  border-radius: 999px;
+  animation: sk-pulse 1.4s ease-in-out infinite;
+}
+.sk-line {
+  height: 12px;
+  width: 100%;
+  margin: 7px 0;
+}
+.sk-title {
+  height: clamp(40px, 7vw, 56px);
+  width: min(360px, 80%);
+  border-radius: 12px;
+}
+.sk-h2 {
+  height: 34px;
+  width: 60%;
+  border-radius: 10px;
+  margin: 8px 0;
+}
+.sk-btn {
+  height: 46px;
+  width: 200px;
+  max-width: 100%;
+}
+.sk-pill {
+  height: 42px;
+  width: 240px;
+  max-width: 100%;
+}
+.sk-chip {
+  height: 32px;
+  width: 110px;
+}
+.sk-circle {
+  width: 22px;
+  height: 22px;
+  flex: none;
+}
+.sk-addr {
+  height: 38px;
+  width: 100%;
+  border-radius: 12px;
+}
+.sk-qr {
+  width: var(--s);
+  height: var(--s);
+  max-width: 100%;
+  border-radius: 18px;
+}
+.sk-row {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.w20 {
+  width: 20%;
+}
+.w25 {
+  width: 25%;
+}
+.w30 {
+  width: 30%;
+}
+.w40 {
+  width: 40%;
+}
+.w50 {
+  width: 50%;
+}
+.w60 {
+  width: 60%;
+}
+.w75 {
+  width: 75%;
+}
+.w90 {
+  width: 90%;
+}
+.sk-small {
+  height: 10px;
+}
+@keyframes sk-pulse {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk {
+    animation: none;
+  }
+}

@@ -16,8 +16,7 @@
     mode = "choice",
     onSelect,
     ariaLabel,
-    dense = false,
-    bare = false
+    dense = false
   }: {
     items: PillItem[];
     active: string;
@@ -25,7 +24,6 @@
     onSelect?: (id: string) => void;
     ariaLabel?: string;
     dense?: boolean;
-    bare?: boolean;
   } = $props();
 
   let track = $state<HTMLDivElement | undefined>();
@@ -94,7 +92,7 @@
 
 <div
   bind:this={track}
-  class="pill {dense ? 'dense' : ''} {bare ? 'bare' : ''} {ready ? 'ready' : ''}"
+  class="pill {dense ? 'dense' : ''} {ready ? 'ready' : ''}"
   role={mode === "choice" ? "radiogroup" : undefined}
   aria-label={ariaLabel}
   onkeydown={keydown}

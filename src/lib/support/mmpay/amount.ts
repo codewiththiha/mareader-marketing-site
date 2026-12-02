@@ -11,7 +11,7 @@ export interface SanitizeResult {
 
 export type AmountCheck = { ok: true; amount: number } | { ok: false; reason: string };
 
-// Keeps digits only; text after a decimal point is dropped and flagged so the form can warn.
+// Keeps digits only; text after a decimal point is dropped and flagged.
 export function sanitize(raw: string): SanitizeResult {
   const decimal = raw.includes(".");
   const whole = decimal ? raw.slice(0, raw.indexOf(".")) : raw;

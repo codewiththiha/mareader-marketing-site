@@ -1,4 +1,4 @@
-/* Route skeletons reuse the real layout classes; only the blocks are placeholders. */
+/* Skeletons reuse real layout classes; only the blocks differ. */
 .sk {
   display: block;
   background: color-mix(in srgb, var(--fg) 9%, transparent);

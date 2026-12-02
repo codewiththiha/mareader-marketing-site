@@ -1,5 +1,5 @@
 <script lang="ts">
-  // SupportSkeleton — mirrors the Support layout: switch, hero and the wallet grid
+  // SupportSkeleton — mirrors the Support layout
   import "./skeleton.css";
   const wallets = [0, 1, 2, 3];
   const chips = [0, 1, 2, 3];

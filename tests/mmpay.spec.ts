@@ -67,5 +67,5 @@ test("create shows the MMPay modal with a 15-minute timer", async ({ page }) => 
   await expect(modal).toContainText("Waiting for payment");
   await expect(page.getByTestId("modal-timer")).toContainText(/Time left 1[45]:\d\d/);
   await expect(page.getByTestId("modal-order")).toHaveText("MRTEST000000001");
-  await expect(modal).toContainText("Payment powered by MyanMyanPay");
+  await expect(modal).not.toContainText("Payment powered by MyanMyanPay");
 });

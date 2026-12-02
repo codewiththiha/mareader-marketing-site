@@ -98,55 +98,59 @@
       </button>
     </div>
 
-    <div>
-      <p class="mp-label" id="pay-title">Mareader donation</p>
-      <p class="mp-amount" data-testid="modal-amount">{formatMMK(amount)}</p>
-    </div>
-
-    <span class="badge" data-testid="modal-status">
-      <span class="mp-dot" aria-hidden="true"></span>{LABELS[status]}
-    </span>
-
-    {#if isPending}
-      <div class="mp-qr" bind:this={frame}>
-        <Qr value={qr} size={232} label="MMQR code for this donation" />
-      </div>
-      <p class="mp-hint mp-center">Scan with any MMQR banking app</p>
-      <span class="badge" data-testid="modal-timer" aria-live="off">Time left {clock}</span>
-    {:else}
-      <p class="mp-done" data-testid="modal-message">{FINAL_MESSAGES[status] ?? ""}</p>
-    {/if}
-
-    <div class="mp-rows">
-      <div class="mp-row">
-        <span>Donation ID</span>
-        <code data-testid="modal-order">{orderId}</code>
-      </div>
-      <div class="mp-row">
-        <span>MMQR Ref No</span>
-        <code>{transactionRefId ?? "Awaiting payment"}</code>
-      </div>
-    </div>
-
-    <div class="mp-actions">
+    <div class="mp-split" class:solo={!isPending}>
       {#if isPending}
-        <button type="button" class="btn-primary" onclick={download}>Download QR Code</button>
-        <button
-          type="button"
-          class="btn-ghost"
-          onclick={onCancel}
-          disabled={busy}
-          data-testid="cancel-payment"
-        >
-          {busy ? "Cancelling…" : "Cancel donation"}
-        </button>
-      {:else}
-        <button type="button" class="btn-ghost" onclick={onClose}>Close</button>
+        <div class="mp-side">
+          <div class="mp-qr" bind:this={frame}>
+            <Qr value={qr} size={232} label="MMQR code for this donation" />
+          </div>
+          <p class="mp-hint mp-center">Scan with any MMQR banking app</p>
+          <span class="badge" data-testid="modal-timer" aria-live="off">Time left {clock}</span>
+        </div>
       {/if}
-    </div>
 
-    <p class="mp-powered">
-      <img src={LOGO} alt="" aria-hidden="true" />Payment powered by MyanMyanPay
-    </p>
+      <div class="mp-info">
+        <div>
+          <p class="mp-label" id="pay-title">Mareader donation</p>
+          <p class="mp-amount" data-testid="modal-amount">{formatMMK(amount)}</p>
+        </div>
+
+        <span class="badge" data-testid="modal-status">
+          <span class="mp-dot" aria-hidden="true"></span>{LABELS[status]}
+        </span>
+
+        {#if !isPending}
+          <p class="mp-done" data-testid="modal-message">{FINAL_MESSAGES[status] ?? ""}</p>
+        {/if}
+
+        <div class="mp-rows">
+          <div class="mp-row">
+            <span>Donation ID</span>
+            <code data-testid="modal-order">{orderId}</code>
+          </div>
+          <div class="mp-row">
+            <span>MMQR Ref No</span>
+            <code>{transactionRefId ?? "Awaiting payment"}</code>
+          </div>
+        </div>
+
+        <div class="mp-actions">
+          {#if isPending}
+            <button type="button" class="btn-primary" onclick={download}>Download QR Code</button>
+            <button
+              type="button"
+              class="btn-ghost"
+              onclick={onCancel}
+              disabled={busy}
+              data-testid="cancel-payment"
+            >
+              {busy ? "Cancelling…" : "Cancel donation"}
+            </button>
+          {:else}
+            <button type="button" class="btn-ghost" onclick={onClose}>Close</button>
+          {/if}
+        </div>
+      </div>
+    </div>
   </div>
 </div>

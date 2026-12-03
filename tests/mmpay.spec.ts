@@ -134,7 +134,7 @@ test("a payment shows the logo, QR, mandatory text and timer", async ({ page }) 
     .poll(() => card.locator("img.mp-logo").evaluate((img: HTMLImageElement) => img.naturalWidth))
     .toBeGreaterThan(0);
   await expect(card.locator("svg[role=img]")).toBeVisible();
-  await expect(card.getByTestId("mandatory-text")).toHaveText("PAYMENT POWERED BY NYANNYANPAY");
+  await expect(card.getByTestId("mandatory-text")).toHaveText("PAYMENT POWERED BY MYANMYANPAY");
   await expect(page.getByTestId("modal-timer")).toHaveText(/^1[45]:\d\d$/);
   await expect(page.getByTestId("donate-form")).toHaveCount(0);
   await expect(card).not.toContainText("Payment powered by MyanMyanPay");

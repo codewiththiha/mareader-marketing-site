@@ -146,7 +146,7 @@
           <div class="mp-qr" bind:this={frame}>
             <MmqrCode value={donation.qr} size={232} label="MMQR code for this donation" />
           </div>
-          <p class="mp-powered" data-testid="mandatory-text">PAYMENT POWERED BY NYANNYANPAY</p>
+          <p class="mp-powered" data-testid="mandatory-text">PAYMENT POWERED BY MYANMYANPAY</p>
           <p class="mp-hint mp-center">Scan with any MMQR banking app</p>
         </div>
       {:else}

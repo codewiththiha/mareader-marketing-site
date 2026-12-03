@@ -1,12 +1,14 @@
 <script lang="ts">
-  // DonateForm — presets, a whole-kyat field, and create or view
+  // DonateForm — presets, a whole-kyat field, and create or retry
   import { checkAmount, formatMMK, PRESETS, sanitize, MIN_AMOUNT } from "./amount";
 
   let {
     busy = false,
+    retryAmount = null,
     onCreate
   }: {
     busy?: boolean;
+    retryAmount?: number | null;
     onCreate: (amount: number) => void;
   } = $props();
 
@@ -16,8 +18,16 @@
   let warning = $state("");
   let input = $state<HTMLInputElement | null>(null);
   let afterDecimal = false;
-  const check = $derived(checkAmount(text));
+
+  const locked = $derived(retryAmount !== null);
+  const shown = $derived(locked ? String(retryAmount) : text);
+  const check = $derived(checkAmount(shown));
   const picked = $derived(check.ok ? check.amount : null);
+  const minimumHint = $derived(
+    !locked && text !== "" && !check.ok && check.reason === "minimum" && !warning
+      ? `The smallest donation is ${formatMMK(MIN_AMOUNT)}.`
+      : ""
+  );
 
   function onInput(e: Event) {
     const field = e.currentTarget as HTMLInputElement;
@@ -54,25 +64,27 @@
   }
 
   function pick(amount: number) {
+    if (locked) return;
     text = String(amount);
     warning = "";
     afterDecimal = false;
     if (input) input.value = text;
   }
 
-  const minimumHint = $derived(
-    text !== "" && !check.ok && check.reason === "minimum" && !warning
-      ? `The smallest donation is ${formatMMK(MIN_AMOUNT)}.`
-      : ""
-  );
-
   function submit(e: SubmitEvent) {
     e.preventDefault();
-    if (check.ok) onCreate(check.amount);
+    if (busy || !check.ok) return;
+    onCreate(check.amount);
   }
 </script>
 
 <form class="card mp-donate" onsubmit={submit} data-testid="donate-form">
+  {#if locked}
+    <p class="mp-notice" role="status" data-testid="retry-banner">
+      Your last payment of {formatMMK(retryAmount ?? 0)} did not finish preparing. Retry it below.
+    </p>
+  {/if}
+
   <div>
     <p class="mp-label" id="donate-amount-label">Choose an amount</p>
     <div class="mp-chips" role="group" aria-labelledby="donate-amount-label">
@@ -81,6 +93,7 @@
           type="button"
           class="chip"
           aria-pressed={picked === amount}
+          disabled={locked || busy}
           onclick={() => pick(amount)}
           data-testid="preset-{amount}"
         >
@@ -100,7 +113,8 @@
         inputmode="numeric"
         autocomplete="off"
         placeholder="0"
-        value={text}
+        value={shown}
+        disabled={locked || busy}
         onkeydown={onKeydown}
         onblur={onBlur}
         oninput={onInput}
@@ -115,9 +129,16 @@
     {/if}
   </div>
 
-  <button type="submit" class="btn-primary" disabled={busy || !check.ok}>
+  <button
+    type="submit"
+    class="btn-primary"
+    disabled={busy || !check.ok}
+    data-testid="create-payment"
+  >
     {#if busy}
       Preparing your QR…
+    {:else if locked}
+      Retry payment · {formatMMK(check.ok ? check.amount : 0)}
     {:else}
       Create payment{check.ok ? ` · ${formatMMK(check.amount)}` : ""}
     {/if}

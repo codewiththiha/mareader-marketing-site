@@ -139,82 +139,90 @@
     <p class="mp-warn" role="status">Can't reach the payment service. Still trying.</p>
   {/if}
 
-  {#if pending}
-    <div class="mp-qr-wrap">
-      <div class="mp-qr" bind:this={frame}>
-        <MmqrCode value={donation.qr} size={232} label="MMQR code for this donation" />
-      </div>
-      <p class="mp-powered" data-testid="mandatory-text">PAYMENT POWERED BY NYANNYANPAY</p>
-      <p class="mp-hint mp-center">Scan with any MMQR banking app</p>
-    </div>
-
-    <div class="mp-timer-block">
-      <p class="mp-label">Time left</p>
-      <p class="mp-timer" class:low role="timer" data-testid="modal-timer">{clock}</p>
-    </div>
-  {:else}
-    <div
-      class="mp-outcome"
-      tabindex="-1"
-      role="status"
-      bind:this={outcome}
-      data-testid="modal-message"
-    >
-      <p class="mp-outcome-title">{LABELS[donation.status]}</p>
-      <p class="mp-outcome-text">{OUTCOMES[donation.status]}</p>
-    </div>
-  {/if}
-
-  <div class="mp-rows">
-    <div class="mp-row">
-      <span>Donation ID</span>
-      <code data-testid="modal-order">{donation.orderId}</code>
-    </div>
-    <div class="mp-row">
-      <span>MMQR Ref No</span>
-      <code data-testid="modal-ref"
-        >{donation.transactionRefId ?? (pending ? "Awaiting payment" : "None")}</code
-      >
-    </div>
-    {#if !pending}
-      <div class="mp-row">
-        <span>Settled</span>
-        <code>{settled}</code>
-      </div>
-    {/if}
-  </div>
-
-  <div class="mp-actions">
-    {#if pending && confirming}
-      <p class="mp-confirm">Cancel this donation? Its QR will stop working.</p>
-      <div class="mp-confirm-row">
-        <button
-          type="button"
-          class="btn-ghost"
-          onclick={() => (confirming = false)}
-          disabled={busy}
+  <div class="mp-grid">
+    <div class="mp-left">
+      {#if pending}
+        <div class="mp-qr-wrap">
+          <div class="mp-qr" bind:this={frame}>
+            <MmqrCode value={donation.qr} size={232} label="MMQR code for this donation" />
+          </div>
+          <p class="mp-powered" data-testid="mandatory-text">PAYMENT POWERED BY NYANNYANPAY</p>
+          <p class="mp-hint mp-center">Scan with any MMQR banking app</p>
+        </div>
+      {:else}
+        <div
+          class="mp-outcome"
+          tabindex="-1"
+          role="status"
+          bind:this={outcome}
+          data-testid="modal-message"
         >
-          Keep donation
-        </button>
-        <button type="button" class="btn-primary" onclick={onCancel} disabled={busy}>
-          {busy ? "Cancelling…" : "Yes, cancel"}
-        </button>
+          <p class="mp-outcome-title">{LABELS[donation.status]}</p>
+          <p class="mp-outcome-text">{OUTCOMES[donation.status]}</p>
+        </div>
+      {/if}
+    </div>
+
+    <div class="mp-right">
+      {#if pending}
+        <div class="mp-timer-block">
+          <p class="mp-label">Time left</p>
+          <p class="mp-timer" class:low role="timer" data-testid="modal-timer">{clock}</p>
+        </div>
+      {/if}
+
+      <div class="mp-rows">
+        <div class="mp-row">
+          <span>Donation ID</span>
+          <code data-testid="modal-order">{donation.orderId}</code>
+        </div>
+        <div class="mp-row">
+          <span>MMQR Ref No</span>
+          <code data-testid="modal-ref"
+            >{donation.transactionRefId ?? (pending ? "Awaiting payment" : "None")}</code
+          >
+        </div>
+        {#if !pending}
+          <div class="mp-row">
+            <span>Settled</span>
+            <code>{settled}</code>
+          </div>
+        {/if}
       </div>
-    {:else if pending}
-      <button type="button" class="btn-primary" onclick={download}>Download QR Code</button>
-      <button
-        type="button"
-        class="btn-ghost"
-        onclick={() => (confirming = true)}
-        disabled={busy}
-        data-testid="cancel-payment"
-      >
-        Cancel donation
-      </button>
-    {:else}
-      <button type="button" class="btn-primary" onclick={onDone} data-testid="payment-done">
-        {donation.status === "SUCCESS" ? "Make another donation" : "Done"}
-      </button>
-    {/if}
+
+      <div class="mp-actions">
+        {#if pending && confirming}
+          <p class="mp-confirm">Cancel this donation? Its QR will stop working.</p>
+          <div class="mp-confirm-row">
+            <button
+              type="button"
+              class="btn-ghost"
+              onclick={() => (confirming = false)}
+              disabled={busy}
+            >
+              Keep donation
+            </button>
+            <button type="button" class="btn-primary" onclick={onCancel} disabled={busy}>
+              {busy ? "Cancelling…" : "Yes, cancel"}
+            </button>
+          </div>
+        {:else if pending}
+          <button type="button" class="btn-primary" onclick={download}>Download QR Code</button>
+          <button
+            type="button"
+            class="btn-ghost"
+            onclick={() => (confirming = true)}
+            disabled={busy}
+            data-testid="cancel-payment"
+          >
+            Cancel donation
+          </button>
+        {:else}
+          <button type="button" class="btn-primary" onclick={onDone} data-testid="payment-done">
+            {donation.status === "SUCCESS" ? "Make another donation" : "Done"}
+          </button>
+        {/if}
+      </div>
+    </div>
   </div>
 </section>

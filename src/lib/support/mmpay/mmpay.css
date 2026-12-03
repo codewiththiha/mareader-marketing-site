@@ -12,11 +12,15 @@
   --mp-warn: #f0a087;
 }
 
-.mmpay .mp-donate {
+.mmpay .mp-donate,
+.mmpay .mp-pay {
   padding: 28px;
   display: flex;
   flex-direction: column;
   gap: 20px;
+}
+.mmpay .mp-pay {
+  gap: 22px;
 }
 .mmpay .mp-label {
   margin: 0 0 10px;
@@ -30,6 +34,10 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
   gap: 10px;
+}
+.mmpay .chip:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 .mmpay .mp-field {
   display: flex;
@@ -53,6 +61,9 @@
   font-variant-numeric: tabular-nums;
   color: var(--fg);
   outline: none;
+}
+.mmpay .mp-field input:disabled {
+  color: var(--fg2);
 }
 .mmpay .mp-suffix {
   font-size: 14px;
@@ -83,16 +94,31 @@
   color: var(--fg);
 }
 
-/* The pending payment takes the amount card's place at the same width. */
-.mmpay .mp-pay {
-  gap: 22px;
-}
 .mmpay .mp-pay-head {
   display: flex;
   flex-wrap: wrap;
   align-items: flex-start;
   justify-content: space-between;
   gap: 12px;
+}
+.mmpay .mp-brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+}
+.mmpay .mp-logo-plate {
+  display: grid;
+  place-items: center;
+  flex: none;
+  padding: 6px 10px;
+  border-radius: 12px;
+  background: #ffffff;
+}
+.mmpay .mp-logo {
+  display: block;
+  height: 36px;
+  width: auto;
 }
 .mmpay .mp-amount {
   font-family: var(--font-serif);
@@ -108,6 +134,13 @@
   border-radius: 999px;
   background: var(--gold);
 }
+.mmpay .badge.mp-bad {
+  color: var(--mp-warn);
+}
+.mmpay .badge.mp-bad .mp-dot {
+  background: var(--mp-warn);
+}
+
 .mmpay .mp-qr-wrap {
   display: flex;
   flex-direction: column;
@@ -117,16 +150,20 @@
 .mmpay .mp-qr {
   padding: 14px;
   border-radius: 20px;
-  background: #fff;
-  color: #1d1a15;
+  background: #ffffff;
   border: 1px solid var(--hair);
+  line-height: 0;
 }
-.mmpay .mp-qr .qr {
-  color: #1d1a15;
-  width: 232px !important;
-  height: 232px !important;
-  max-width: 100%;
-  aspect-ratio: 1;
+.mmpay .mp-qr svg {
+  display: block;
+}
+.mmpay .mp-powered {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--fg);
 }
 .mmpay .mp-timer-block {
   display: flex;
@@ -145,6 +182,31 @@
   line-height: 1.1;
   font-variant-numeric: tabular-nums;
 }
+.mmpay .mp-timer.low {
+  color: var(--mp-warn);
+}
+
+.mmpay .mp-outcome {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  text-align: center;
+  outline: none;
+}
+.mmpay .mp-outcome-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: 28px;
+  font-weight: 500;
+}
+.mmpay .mp-outcome-text {
+  margin: 0;
+  font-size: 14.5px;
+  color: var(--fg2);
+}
+
 .mmpay .mp-rows {
   width: 100%;
   border-radius: 16px;
@@ -172,9 +234,27 @@
   overflow-wrap: anywhere;
   text-align: right;
 }
+
 .mmpay .mp-actions {
   display: flex;
   flex-direction: column;
   gap: 10px;
   width: 100%;
+}
+.mmpay .mp-confirm {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--fg);
+}
+.mmpay .mp-confirm-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+}
+.mmpay .mp-skel-qr {
+  width: 232px;
+  height: 232px;
+  max-width: 100%;
+  border-radius: 20px;
 }

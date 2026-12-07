@@ -18,6 +18,7 @@ interface Backend {
   hangCheckout: boolean;
   hangOrders: boolean;
   missingOrders: boolean;
+  cancelFails: boolean;
 }
 
 // A stateful stand-in for the donation server, so edge cases reproduce.
@@ -29,7 +30,8 @@ async function mockBackend(page: Page): Promise<Backend> {
     cancels: [],
     hangCheckout: false,
     hangOrders: false,
-    missingOrders: false
+    missingOrders: false,
+    cancelFails: false
   };
   let seq = 0;
 
@@ -52,7 +54,11 @@ async function mockBackend(page: Page): Promise<Backend> {
     await route.fulfill({
       status: 201,
       contentType: "application/json",
-      body: JSON.stringify({ ...order, qr: `00020101021226${order.orderId}` })
+      body: JSON.stringify({
+        ...order,
+        cancelToken: `ct-${order.orderId}`,
+        qr: `00020101021226${order.orderId}`
+      })
     });
   });
 
@@ -70,7 +76,15 @@ async function mockBackend(page: Page): Promise<Backend> {
       return;
     }
     if (parts[4] === "cancel") {
+      if (route.request().headers()["x-cancel-token"] !== `ct-${orderId}`) {
+        await route.fulfill({ status: 403, contentType: "application/json", body: "{}" });
+        return;
+      }
       backend.cancels.push(orderId);
+      if (backend.cancelFails) {
+        await route.fulfill({ status: 502, contentType: "application/json", body: "{}" });
+        return;
+      }
       if (order.status === "PENDING") order.status = "CANCELLED";
       await route.fulfill({
         status: 200,
@@ -239,6 +253,27 @@ test("a QR whose time ended while away is closed on return", async ({ page }) =>
   await page.reload({ waitUntil: "networkidle" });
   await expect(page.getByTestId("payment-card")).toContainText("Expired", { timeout: 10000 });
   expect(backend.cancels).toHaveLength(1);
+});
+
+test("an unconfirmed close stays open as checking, then closes when MMPay reports it", async ({
+  page
+}) => {
+  const backend = await mockBackend(page);
+  await open(page);
+  await pay(page, "1000");
+  const orderId = await page.getByTestId("modal-order").innerText();
+  backend.cancelFails = true;
+  await page.evaluate((key) => {
+    const raw = JSON.parse(localStorage.getItem(key)!);
+    raw.expiresAt = Date.now() - 1000;
+    localStorage.setItem(key, JSON.stringify(raw));
+  }, SAVED);
+  await page.reload({ waitUntil: "networkidle" });
+  await expect(page.getByTestId("checking")).toBeVisible({ timeout: 15000 });
+  await expect(page.getByTestId("payment-card")).not.toContainText("Expired");
+  backend.cancelFails = false;
+  backend.orders.get(orderId)!.status = "CANCELLED";
+  await expect(page.getByTestId("payment-card")).toContainText("Expired", { timeout: 15000 });
 });
 
 test("a payment that finished during the last second is not shown as expired", async ({ page }) => {

@@ -34,6 +34,7 @@ export const session = $state({
   warning: "",
   now: Date.now(),
   busy: false,
+  checking: false,
   failures: 0,
   online: true
 });
@@ -59,6 +60,7 @@ function begin(d: Donation): void {
   session.donation = d;
   session.phase = d.status === "PENDING" ? "pending" : "final";
   session.busy = false;
+  session.checking = false;
   session.retryAmount = null;
   session.notice = "";
   session.warning = "";
@@ -109,6 +111,7 @@ async function prepare(intent: Intent, attempt = 1): Promise<void> {
       orderId: data.orderId,
       amount: data.amount,
       qr: data.qr,
+      cancelToken: data.cancelToken,
       expiresAt: Date.now() + TIMER_SECONDS * 1000,
       status: "PENDING",
       transactionRefId: null,
@@ -150,7 +153,10 @@ export async function refresh(): Promise<void> {
     const order = await getOrder(d.orderId);
     session.failures = 0;
     if (order.status !== "PENDING") {
-      settle(order.status, order.transactionRefId);
+      // A timer that ran out and was then closed at MMPay reads as expired.
+      const timedOut = remainingSeconds() === 0;
+      const status = order.status === "CANCELLED" && timedOut ? "EXPIRED" : order.status;
+      settle(status, order.transactionRefId);
       return;
     }
     if (session.donation && order.transactionRefId !== session.donation.transactionRefId) {
@@ -188,7 +194,7 @@ export async function expire(): Promise<void> {
     let closed: OrderStatus | null = null;
     for (let i = 0; i < CLOSE_TRIES && closed === null; i++) {
       try {
-        closed = (await cancelOrder(d.orderId)).status;
+        closed = (await cancelOrder(d.orderId, d.cancelToken)).status;
       } catch {
         await pause(1000);
       }
@@ -197,11 +203,12 @@ export async function expire(): Promise<void> {
       settle(closed, ref);
       return;
     }
-    settle("EXPIRED", ref);
-    if (closed === null) {
-      session.warning =
-        "We could not confirm the closing with the bank. If you paid after the timer ended, keep your Donation ID and contact support.";
+    if (closed === "CANCELLED") {
+      settle("EXPIRED", ref);
+      return;
     }
+    // Unconfirmed close: keep it open and let polling decide.
+    session.checking = true;
   } finally {
     expiring = false;
   }
@@ -212,7 +219,7 @@ export async function cancel(): Promise<void> {
   if (!d || d.status !== "PENDING" || session.busy) return;
   session.busy = true;
   try {
-    const result = await cancelOrder(d.orderId);
+    const result = await cancelOrder(d.orderId, d.cancelToken);
     if (FINAL_STATUSES.includes(result.status)) settle(result.status, d.transactionRefId);
     else await refresh();
   } catch {

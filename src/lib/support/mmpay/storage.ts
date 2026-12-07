@@ -6,6 +6,7 @@ export interface Donation {
   orderId: string;
   amount: number;
   qr: string;
+  cancelToken: string;
   expiresAt: number;
   status: OrderStatus;
   transactionRefId: string | null;

@@ -70,9 +70,9 @@ def main():
     for ok, msg in checks:
         lines.append(f"- {'✅' if ok else '❌'} {msg}")
     if passed:
-        lines += ["", "Overall: PASS — ready to push", ""]
+        lines += ["", "Overall: PASS — structural checks only, not a security review", ""]
     else:
-        lines += ["", "Overall: FAIL — fix before push", ""]
+        lines += ["", "Overall: FAIL — fix the failing checks", ""]
     lines += ["- Pixel perfect: manual review screenshots vs source", "- Maintainable: Svelte runes, actions, stores, no React flavor", "- Idiomatic: actions for reveal, $state/$derived, Snippet, svelte:window"]
     report.write_text("\n".join(lines))
     print("\n".join(lines))

@@ -62,6 +62,7 @@
       online={session.online}
       failures={session.failures}
       busy={session.busy}
+      checking={session.checking}
       onCancel={cancel}
       onDone={done}
     />

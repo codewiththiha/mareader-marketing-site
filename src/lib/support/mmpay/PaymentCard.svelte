@@ -11,6 +11,7 @@
     online,
     failures,
     busy,
+    checking,
     onCancel,
     onDone
   }: {
@@ -19,6 +20,7 @@
     online: boolean;
     failures: number;
     busy: boolean;
+    checking: boolean;
     onCancel: () => void;
     onDone: () => void;
   } = $props();
@@ -137,6 +139,10 @@
     <p class="mp-warn" role="status">You're offline. The status updates when you reconnect.</p>
   {:else if failures >= 3}
     <p class="mp-warn" role="status">Can't reach the payment service. Still trying.</p>
+  {:else if checking}
+    <p class="mp-warn" role="status" data-testid="checking">
+      Time is up. Checking with the bank before this QR closes.
+    </p>
   {/if}
 
   <div class="mp-grid">

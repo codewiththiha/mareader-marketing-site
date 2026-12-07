@@ -6,6 +6,8 @@ export interface Checkout {
   amount: number;
   status: OrderStatus;
   qr: string;
+  // Proves this browser opened the order. Required to cancel it.
+  cancelToken: string;
 }
 
 export interface OrderState {
@@ -32,7 +34,7 @@ async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 10_000)
     const response = await fetch(path, {
       ...init,
       signal: controller.signal,
-      headers: { "content-type": "application/json" }
+      headers: { "content-type": "application/json", ...(init.headers as Record<string, string>) }
     });
     const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
     if (!response.ok) throw new ApiError(response.status, String(body.error ?? "request_failed"));
@@ -55,6 +57,12 @@ export function getOrder(orderId: string): Promise<OrderState> {
   return call<OrderState>(`/api/orders/${encodeURIComponent(orderId)}`);
 }
 
-export function cancelOrder(orderId: string): Promise<{ orderId: string; status: OrderStatus }> {
-  return call(`/api/orders/${encodeURIComponent(orderId)}/cancel`, { method: "POST" });
+export function cancelOrder(
+  orderId: string,
+  cancelToken: string
+): Promise<{ orderId: string; status: OrderStatus }> {
+  return call(`/api/orders/${encodeURIComponent(orderId)}/cancel`, {
+    method: "POST",
+    headers: { "x-cancel-token": cancelToken }
+  });
 }

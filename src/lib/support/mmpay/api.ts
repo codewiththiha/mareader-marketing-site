@@ -1,4 +1,7 @@
-// Typed calls to the donation server, which holds the MMPay token.
+// Typed calls to the MMPay donation Worker, which holds the MMPay keys.
+const DONATION_API =
+  (import.meta.env.VITE_DONATION_API as string | undefined) ??
+  "https://mmpay-webhook.kt007441.workers.dev";
 export type OrderStatus = "PENDING" | "SUCCESS" | "FAILED" | "REFUNDED" | "CANCELLED" | "EXPIRED";
 
 export interface Checkout {
@@ -31,7 +34,7 @@ async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 10_000)
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(path, {
+    const response = await fetch(`${DONATION_API}${path}`, {
       ...init,
       signal: controller.signal,
       headers: { "content-type": "application/json", ...(init.headers as Record<string, string>) }

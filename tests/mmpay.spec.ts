@@ -19,6 +19,7 @@ interface Backend {
   hangOrders: boolean;
   missingOrders: boolean;
   cancelFails: boolean;
+  closedCheckouts: Set<string>;
 }
 
 // A stateful stand-in for the donation server, so edge cases reproduce.
@@ -31,13 +32,22 @@ async function mockBackend(page: Page): Promise<Backend> {
     hangCheckout: false,
     hangOrders: false,
     missingOrders: false,
-    cancelFails: false
+    cancelFails: false,
+    closedCheckouts: new Set()
   };
   let seq = 0;
 
   await page.route("**/api/checkout", async (route) => {
     const body = route.request().postDataJSON() as { checkoutId: string; amount: number };
     backend.checkoutBodies.push(body);
+    if (backend.closedCheckouts.has(body.checkoutId)) {
+      await route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "order_exists" })
+      });
+      return;
+    }
     let order = backend.byCheckout.get(body.checkoutId);
     if (!order) {
       seq += 1;
@@ -314,4 +324,23 @@ test("a payment that no longer exists is cleared with a notice", async ({ page }
   await expect(page.getByTestId("notice")).toContainText("couldn't find that payment");
   await expect(page.getByTestId("donate-form")).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), SAVED)).toBeNull();
+});
+
+test("a saved checkout whose order closed is replaced on retry", async ({ page }) => {
+  const backend = await mockBackend(page);
+  backend.closedCheckouts.add("ck-closed");
+  await page.addInitScript(() => {
+    localStorage.setItem(
+      "mareader-checkout-intent",
+      JSON.stringify({ checkoutId: "ck-closed", amount: 5000 })
+    );
+  });
+  await open(page);
+  await expect(page.getByTestId("retry-banner")).toBeVisible();
+  await expect(page.getByTestId("notice")).toContainText("can't be retried");
+  await expect(page.getByTestId("create-payment")).toContainText("5,000 MMK");
+  await page.getByTestId("create-payment").click();
+  await expect(page.getByTestId("payment-card")).toBeVisible();
+  expect(backend.checkoutBodies.at(-1)!.checkoutId).not.toBe("ck-closed");
+  expect(await page.evaluate(() => localStorage.getItem("mareader-checkout-intent"))).toBeNull();
 });

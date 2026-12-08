@@ -123,6 +123,12 @@ async function prepare(intent: Intent, attempt = 1): Promise<void> {
       idle("Check the amount: whole kyat, at least 1,000 MMK.");
       return;
     }
+    // This checkout's order closed, so it can't reopen. Drop it.
+    if (err instanceof ApiError && err.status === 409 && err.code === "order_exists") {
+      clearIntent();
+      idle("That payment can't be retried. Press Retry to start a new one.", intent.amount);
+      return;
+    }
     if (err instanceof ApiError && err.code === "checkout_in_progress" && attempt < PREP_TRIES) {
       setTimeout(() => void prepare(intent, attempt + 1), PREP_WAIT_MS);
       return;

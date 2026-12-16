@@ -1,12 +1,12 @@
 /* MMPay donation card, scoped so it never restyles the rest of Support. */
 .mmpay {
   --mp-warn: #a8472c;
-  --mp-pad: 28px;
+  --mp-pad: 24px;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 16px;
   width: 100%;
-  max-width: 760px;
+  max-width: 480px;
 }
 .dark .mmpay {
   --mp-warn: #f0a087;
@@ -17,7 +17,7 @@
   padding: var(--mp-pad);
   display: flex;
   flex-direction: column;
-  gap: 22px;
+  gap: 20px;
 }
 @media (max-width: 559px) {
   .mmpay {
@@ -65,17 +65,12 @@
 .mmpay .mp-presets {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 10px;
-}
-@media (min-width: 520px) {
-  .mmpay .mp-presets {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
+  gap: 8px;
 }
 .mmpay .preset {
-  height: 48px;
+  height: 44px;
   padding: 0 12px;
-  border-radius: 14px;
+  border-radius: 12px;
   border: 1px solid var(--hair);
   background: none;
   color: var(--fg);
@@ -132,9 +127,11 @@
   color: var(--fg2);
 }
 .mmpay .mp-create {
-  width: 100%;
+  align-self: flex-start;
+  min-width: 200px;
+  height: 48px;
+  padding: 0 24px;
   justify-content: center;
-  height: 52px;
   font-size: 15px;
 }
 .mmpay .mp-create:disabled {
@@ -192,16 +189,10 @@
 }
 
 .mmpay .mp-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 22px;
-  align-items: start;
-}
-@media (min-width: 600px) {
-  .mmpay .mp-grid {
-    grid-template-columns: 252px minmax(0, 1fr);
-    gap: 32px;
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  align-items: stretch;
 }
 .mmpay .mp-left,
 .mmpay .mp-right {
@@ -209,6 +200,9 @@
   flex-direction: column;
   gap: 16px;
   min-width: 0;
+}
+.mmpay .mp-right {
+  align-items: stretch;
 }
 .mmpay .mp-left {
   align-items: center;
@@ -294,17 +288,15 @@
 .mmpay .mp-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
+  gap: 8px;
   width: 100%;
 }
 .mmpay .mp-actions > * {
   justify-content: center;
   width: 100%;
   min-width: 0;
+  height: 48px;
   white-space: nowrap;
-}
-.mmpay .mp-actions > .btn-ghost {
-  padding: 0 12px;
 }
 .mmpay .mp-confirm {
   grid-column: 1 / -1;
@@ -317,17 +309,25 @@
   grid-column: 1 / -1;
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 10px;
+  gap: 8px;
 }
 .mmpay .mp-confirm-row > * {
   justify-content: center;
   width: 100%;
   min-width: 0;
+  height: 48px;
 }
 @media (max-width: 419px) {
   .mmpay .mp-actions,
   .mmpay .mp-confirm-row {
     grid-template-columns: minmax(0, 1fr);
+  }
+  .mmpay .mp-row {
+    flex-direction: column;
+    gap: 2px;
+  }
+  .mmpay .mp-row code {
+    text-align: left;
   }
 }
 

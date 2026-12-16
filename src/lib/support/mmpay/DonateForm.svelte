@@ -85,13 +85,13 @@
     </p>
   {/if}
 
-  <div>
+  <div class="mp-section">
     <p class="mp-label" id="donate-amount-label">Choose an amount</p>
-    <div class="mp-chips" role="group" aria-labelledby="donate-amount-label">
+    <div class="mp-presets" role="group" aria-labelledby="donate-amount-label">
       {#each PRESETS as amount (amount)}
         <button
           type="button"
-          class="chip"
+          class="preset"
           aria-pressed={picked === amount}
           disabled={locked || busy}
           onclick={() => pick(amount)}
@@ -103,7 +103,7 @@
     </div>
   </div>
 
-  <div>
+  <div class="mp-section">
     <label class="mp-label" for="donate-custom">Or enter your own</label>
     <div class="mp-field">
       <input
@@ -131,7 +131,7 @@
 
   <button
     type="submit"
-    class="btn-primary"
+    class="btn-primary mp-create"
     disabled={busy || !check.ok}
     data-testid="create-payment"
   >

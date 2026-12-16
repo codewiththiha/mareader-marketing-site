@@ -37,11 +37,7 @@
   });
 </script>
 
-<div
-  class="mmpay"
-  class:mp-wide={session.donation !== null && session.phase !== "creating"}
-  data-testid="mmpay-panel"
->
+<div class="mmpay" data-testid="mmpay-panel">
   {#if session.phase === "loading"}
     <section
       class="card mp-donate"

@@ -1,5 +1,5 @@
 <script lang="ts">
-  // GithubMark — the GitHub octocat glyph, inlined because the icon set has none
+  // GithubMark — the GitHub glyph, inlined because the icon set lacks one
   let { size = 18 }: { size?: number } = $props();
 </script>
 

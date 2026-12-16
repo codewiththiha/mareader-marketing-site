@@ -102,18 +102,30 @@ test("releases page opens on the latest build", async ({ page }) => {
   );
 });
 
-test("support page defaults to crypto with styled QRs", async ({ page, context }) => {
+test("support page shows one coin at a time with its own QR", async ({ page, context }) => {
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   await page.goto("/#/support", { waitUntil: "networkidle" });
   await expect(page.locator('[data-testid="wallet-evm"]')).toBeVisible();
-  await expect(page.locator(".qr > svg")).toHaveCount(5);
-  await expect(page.locator(".qr-center")).toHaveCount(5);
+  await expect(page.locator(".qr > svg")).toHaveCount(1);
+  await expect(page.locator(".w-item")).toHaveCount(5);
+  await expect(page.locator('[data-testid="wallet-select-evm"]')).toHaveAttribute(
+    "aria-current",
+    "true"
+  );
 
-  await expect(page.locator(".qr-net")).toHaveText("Ethereum");
   await page.getByRole("option", { name: "Base" }).click();
-  await expect(page.locator(".qr-net")).toHaveText("Base");
-  await expect(page.locator(".explorer")).toHaveAttribute("href", /basescan\.org/);
+  await expect(page.getByRole("link", { name: "View on explorer" })).toHaveAttribute(
+    "href",
+    /basescan\.org/
+  );
 
+  await page.locator('[data-testid="wallet-select-btc"]').click();
+  await expect(page.locator('[data-testid="wallet-btc"]')).toBeVisible();
+  await expect(page.locator('[data-testid="wallet-evm"]')).toHaveCount(0);
+  await expect(page.locator(".qr > svg")).toHaveCount(1);
+  await expect(page.locator(".chain-chips")).toHaveCount(0);
+
+  await page.locator('[data-testid="wallet-select-evm"]').click();
   const copy = page.locator('[data-testid="wallet-evm"] .copy');
   await copy.click();
   await expect(copy.locator(".copy-label")).toHaveText("Copied");

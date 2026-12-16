@@ -1,98 +1,228 @@
 <script lang="ts">
-  // CryptoPanel — the EVM family shares one card; coins get their own
-  import { ArrowUpRight } from "@lucide/svelte";
-  import { WALLETS, shortAddress } from "@/lib/support/wallets";
+  // CryptoPanel — one coin at a time: pick a coin, see its QR and address
   import Qr from "@/lib/components/Qr.svelte";
   import CopyButton from "@/lib/components/CopyButton.svelte";
-  import ChainMark from "@/lib/components/icons/ChainMark.svelte";
+  import { WALLETS, groupAddress } from "@/lib/support/wallets";
 
-  const evm = WALLETS[0];
-  const coins = WALLETS.slice(1);
-  let chainId = $state(evm.chains?.[0]?.id ?? "ethereum");
-  let chain = $derived(evm.chains?.find((c) => c.id === chainId) ?? evm.chains?.[0]);
+  let selected = $state(WALLETS[0].id);
+  let chainId = $state(WALLETS[0].chains?.[0]?.id ?? "");
+  let wallet = $derived(WALLETS.find((w) => w.id === selected) ?? WALLETS[0]);
+  let chains = $derived(wallet.chains ?? []);
+  let chain = $derived(chains.find((c) => c.id === chainId) ?? chains[0] ?? null);
+  let explorer = $derived(chain?.explorer ?? wallet.explorer ?? null);
+
+  function choose(id: string) {
+    selected = id;
+    const first = WALLETS.find((w) => w.id === id)?.chains?.[0];
+    if (first) chainId = first.id;
+  }
 </script>
 
 <div class="wallets">
-  <section class="card wallet-hero" data-testid="wallet-evm">
-    <div class="wallet-hero-copy">
-      <h3 class="wallet-h">
-        {#if chain}<ChainMark id={chain.mark} size={22} />{/if}
-        {evm.name}
-      </h3>
-      <p class="wallet-note">
-        {evm.note} Pick a network to open its explorer — the address never changes.
-      </p>
+  <nav class="w-list" aria-label="Currency">
+    {#each WALLETS as w (w.id)}
+      <button
+        type="button"
+        class="w-item"
+        class:on={w.id === wallet.id}
+        aria-current={w.id === wallet.id ? "true" : undefined}
+        data-testid="wallet-select-{w.id}"
+        onclick={() => choose(w.id)}
+      >
+        <span>{w.name}</span>
+        {#if w.chains}<span class="w-count">{w.chains.length}</span>{/if}
+      </button>
+    {/each}
+  </nav>
+
+  <section class="card w-card" data-testid="wallet-{wallet.id}">
+    <h3 class="w-title">{wallet.name}</h3>
+    <p class="w-summary">{wallet.summary}</p>
+
+    {#if chains.length}
       <div class="chain-chips" role="listbox" aria-label="Network">
-        {#each evm.chains ?? [] as c (c.id)}
+        {#each chains as c (c.id)}
           <button
             type="button"
             role="option"
-            aria-selected={c.id === chainId}
-            class="chip {c.id === chainId ? 'on' : ''}"
+            aria-selected={c.id === chain?.id}
+            class="chip {c.id === chain?.id ? 'on' : ''}"
             onclick={() => (chainId = c.id)}
           >
-            <ChainMark id={c.mark} size={14} />
-            <span>{c.name}</span>
+            {c.name}
           </button>
         {/each}
       </div>
-      <div class="addr-row">
-        <code class="addr">{evm.address}</code>
-        <CopyButton text={evm.address} />
-      </div>
-      {#if chain?.explorer}
-        <a class="explorer" href={chain.explorer(evm.address)} target="_blank" rel="noreferrer">
-          Verify on {chain.name}
-          <ArrowUpRight size={13} strokeWidth={1.9} />
-        </a>
-      {/if}
-    </div>
-    <div class="wallet-hero-qr">
-      {#key chainId}
-        <div class="qr-swap">
-          {#if chain}
-            <Qr value={evm.address} size={192} label="QR code for the EVM address">
-              {#snippet center()}
-                <ChainMark id={chain.mark} size={26} />
-              {/snippet}
-            </Qr>
-          {/if}
-        </div>
-      {/key}
-      <span class="qr-net">{chain?.name ?? "EVM"}</span>
-    </div>
-  </section>
+    {/if}
 
-  <div class="wallet-grid">
-    {#each coins as w (w.id)}
-      <section class="card wallet" data-testid="wallet-{w.id}">
-        <h3 class="wallet-h">
-          <ChainMark id={w.mark} size={19} />
-          {w.name}
-          <span class="coin">{w.coin}</span>
-        </h3>
-        <Qr value={w.address} size={158} label="QR code for the {w.name} address">
-          {#snippet center()}
-            <ChainMark id={w.mark} size={21} />
-          {/snippet}
-        </Qr>
-        <div class="addr-row stacked">
-          <code class="addr sm" title={w.address}>{shortAddress(w.address)}</code>
-          <CopyButton text={w.address} />
-        </div>
-        <div class="wallet-links">
-          {#if w.explorer}
-            <a href={w.explorer(w.address)} target="_blank" rel="noreferrer">
-              Explorer <ArrowUpRight size={12} strokeWidth={1.9} />
+    <div class="w-body">
+      <div class="w-qr">
+        {#key wallet.id}
+          <Qr value={wallet.address} size={176} label="QR code for the {wallet.name} address" />
+        {/key}
+      </div>
+      <div class="w-addr">
+        <code class="addr" title={wallet.address}>{groupAddress(wallet.address)}</code>
+        <div class="w-actions">
+          <CopyButton text={wallet.address} />
+          {#if explorer}
+            <a class="explorer" href={explorer(wallet.address)} target="_blank" rel="noreferrer">
+              View on explorer
             </a>
           {/if}
-          {#if w.note}<span class="wallet-note sm">{w.note}</span>{/if}
         </div>
-      </section>
-    {/each}
-  </div>
+      </div>
+    </div>
 
-  <p class="wallet-warn">
-    Send each coin on its own network — tokens sent on the wrong chain are lost.
-  </p>
+    {#if wallet.note}<p class="w-foot">{wallet.note}</p>{/if}
+  </section>
 </div>
+
+<p class="wallet-warn">
+  Send each coin on its own network. Tokens sent on the wrong chain are lost.
+</p>
+
+<style>
+  .wallets {
+    display: grid;
+    grid-template-columns: 220px minmax(0, 1fr);
+    gap: 16px;
+    align-items: start;
+  }
+  .w-list {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--hair);
+    border-radius: 18px;
+  }
+  .w-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: none;
+    color: var(--fg2);
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition:
+      background-color 0.2s,
+      color 0.2s;
+  }
+  .w-item:hover {
+    color: var(--fg);
+  }
+  .w-item.on {
+    background: var(--card2);
+    border-color: var(--hair);
+    color: var(--fg);
+  }
+  .w-count {
+    min-width: 22px;
+    height: 22px;
+    border-radius: 999px;
+    background: var(--hair);
+    font-size: 12px;
+    display: grid;
+    place-items: center;
+  }
+  .w-card {
+    padding: 28px;
+  }
+  .w-title {
+    font-family: var(--font-serif);
+    font-size: 26px;
+    margin: 0;
+    color: var(--fg);
+  }
+  .w-summary,
+  .w-foot {
+    color: var(--fg2);
+    font-size: 15px;
+    margin: 6px 0 0;
+  }
+  .chain-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 18px;
+  }
+  .chip {
+    padding: 7px 13px;
+    border: 1px solid var(--hair);
+    border-radius: 999px;
+    background: none;
+    color: var(--fg2);
+    font: inherit;
+    font-size: 14px;
+    cursor: pointer;
+  }
+  .chip.on {
+    background: var(--card2);
+    color: var(--fg);
+  }
+  .w-body {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 24px;
+    align-items: center;
+    margin-top: 22px;
+  }
+  .w-qr {
+    flex: none;
+    padding: 12px;
+    background: #fff;
+    border-radius: 18px;
+  }
+  .w-addr {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-width: 0;
+    flex: 1 1 260px;
+  }
+  .addr {
+    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+    font-size: 15px;
+    line-height: 1.6;
+    color: var(--fg);
+    word-break: break-all;
+  }
+  .w-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 14px;
+  }
+  .explorer {
+    color: var(--fg2);
+    font-size: 14px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .wallet-warn {
+    color: var(--fg2);
+    font-size: 14px;
+    margin: 14px 0 0;
+  }
+  @media (max-width: 720px) {
+    .wallets {
+      grid-template-columns: 1fr;
+    }
+    .w-list {
+      flex-direction: row;
+      overflow-x: auto;
+    }
+    .w-item {
+      white-space: nowrap;
+    }
+    .w-card {
+      padding: 22px;
+    }
+  }
+</style>

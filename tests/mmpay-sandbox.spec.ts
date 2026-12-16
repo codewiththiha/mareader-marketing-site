@@ -1,6 +1,5 @@
-// Sandbox tests against the real donation Worker and MMPay sandbox.
-// They create real sandbox orders and send signed callbacks, so they run only
-// when MMPAY_SECRET_KEY (the sandbox secret) is set. Plain `npm run ci` skips them.
+// Sandbox tests: real donation Worker and MMPay sandbox.
+// Skipped unless MMPAY_SECRET_KEY is set.
 import { createHmac } from "node:crypto";
 import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
 

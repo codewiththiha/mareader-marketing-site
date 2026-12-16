@@ -127,8 +127,8 @@
   color: var(--fg2);
 }
 .mmpay .mp-create {
-  align-self: flex-start;
-  min-width: 200px;
+  align-self: stretch;
+  width: 100%;
   height: 48px;
   padding: 0 24px;
   justify-content: center;
@@ -290,6 +290,9 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
   width: 100%;
+}
+.mmpay .mp-actions > :only-child {
+  grid-column: 1 / -1;
 }
 .mmpay .mp-actions > * {
   justify-content: center;

@@ -327,6 +327,31 @@ body {
 .hdr .tt:hover {
   background: color-mix(in srgb, var(--fg) 10%, transparent);
 }
+.gh {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  color: var(--fg);
+  text-decoration: none;
+  flex: none;
+  transition: background-color 0.25s;
+}
+.gh:hover {
+  background: var(--hair);
+}
+.hdr .gh {
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--hair);
+  background: color-mix(in srgb, var(--bg) 58%, transparent);
+  -webkit-backdrop-filter: blur(16px) saturate(1.3);
+  backdrop-filter: blur(16px) saturate(1.3);
+}
+.hdr .gh:hover {
+  background: color-mix(in srgb, var(--fg) 10%, transparent);
+}
 .hdr-dl {
   display: none;
   align-items: center;
@@ -1171,234 +1196,6 @@ button:hover .pm-tux {
   }
 }
 
-/* crypto wallets */
-.wallets {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-.wallet-hero {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 28px;
-  padding: 28px 24px;
-}
-@media (min-width: 860px) {
-  .wallet-hero {
-    grid-template-columns: 1fr 240px;
-    padding: 36px 40px;
-  }
-}
-.wallet-hero-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  min-width: 0;
-}
-.wallet-h {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin: 0;
-  font-family: var(--font-serif);
-  font-size: 22px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
-}
-.wallet-h .cm {
-  color: var(--gold);
-}
-.coin {
-  font-family: var(--font-sans);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.05em;
-  color: var(--fg2);
-  border: 1px solid var(--hair);
-  border-radius: 999px;
-  padding: 3px 8px;
-  margin-left: 2px;
-}
-.wallet-note {
-  margin: 0;
-  font-size: 13.5px;
-  line-height: 1.55;
-  color: var(--fg2);
-}
-.wallet-note.sm {
-  font-size: 12px;
-}
-.chain-chips {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 7px;
-}
-.chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  height: 32px;
-  padding: 0 12px;
-  border-radius: 999px;
-  border: 1px solid var(--hair);
-  background: none;
-  font: inherit;
-  font-size: 12.5px;
-  font-weight: 500;
-  color: var(--fg2);
-  cursor: pointer;
-  transition:
-    color 0.25s,
-    border-color 0.25s,
-    background-color 0.25s,
-    transform 0.25s var(--ease);
-}
-.chip:hover {
-  color: var(--fg);
-  border-color: color-mix(in srgb, var(--gold) 45%, var(--hair));
-  transform: translateY(-1px);
-}
-.chip .cm {
-  transition: transform 0.35s var(--ease);
-}
-.chip.on {
-  color: var(--fg);
-  background: var(--gold-soft);
-  border-color: color-mix(in srgb, var(--gold) 55%, transparent);
-}
-.chip.on .cm {
-  color: var(--gold);
-  transform: scale(1.12) rotate(-4deg);
-}
-.addr-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-wrap: wrap;
-}
-.addr-row.stacked {
-  justify-content: space-between;
-  gap: 6px;
-}
-.addr {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-  font-size: 12.5px;
-  letter-spacing: 0.01em;
-  background: var(--card2);
-  border: 1px solid var(--hair);
-  border-radius: 10px;
-  padding: 9px 12px;
-  color: var(--fg);
-  overflow-wrap: anywhere;
-  user-select: all;
-  transition: border-color 0.25s;
-}
-.addr:hover {
-  border-color: color-mix(in srgb, var(--gold) 40%, var(--hair));
-}
-.addr.sm {
-  font-size: 11.5px;
-  padding: 7px 10px;
-}
-.explorer {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  font-size: 13px;
-  color: var(--gold);
-  text-decoration: none;
-  width: fit-content;
-}
-.explorer svg {
-  transition: transform 0.3s var(--ease);
-}
-.explorer:hover svg {
-  transform: translate(2px, -2px);
-}
-.explorer:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.wallet-hero-qr {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-}
-.qr-net {
-  font-size: 12px;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--fg2);
-}
-.qr-swap {
-  animation: qr-in 0.45s var(--ease) both;
-}
-@keyframes qr-in {
-  from {
-    opacity: 0;
-    transform: scale(0.94);
-  }
-  to {
-    opacity: 1;
-    transform: none;
-  }
-}
-.wallet-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-  gap: 14px;
-}
-.wallet {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  padding: 24px 20px 22px;
-  text-align: center;
-  transition:
-    transform 0.35s var(--ease),
-    box-shadow 0.35s ease,
-    background-color 0.5s;
-}
-.wallet:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 18px 36px -22px rgba(0, 0, 0, 0.4);
-}
-.wallet .wallet-h {
-  font-size: 17px;
-}
-.wallet .addr-row {
-  width: 100%;
-  justify-content: center;
-}
-.wallet-links {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-height: 18px;
-}
-.wallet-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12.5px;
-  color: var(--gold);
-  text-decoration: none;
-}
-.wallet-links a:hover {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.wallet-warn {
-  margin: 6px 0 0;
-  font-size: 12.5px;
-  color: var(--fg2);
-  text-align: center;
-}
-
-/* qr */
 .qr {
   position: relative;
   color: var(--fg);

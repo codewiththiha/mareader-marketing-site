@@ -4,11 +4,13 @@
   import Pill from "./Pill.svelte";
   import ThemeToggle from "./ThemeToggle.svelte";
   import PlatformMark from "./icons/PlatformMark.svelte";
+  import GithubMark from "./icons/GithubMark.svelte";
   import { House, ScrollText, Heart } from "@lucide/svelte";
   import { router, href, type Route } from "@/lib/router.svelte";
   import { platform } from "@/lib/platform.svelte";
   import { bestFor } from "@/lib/downloads";
   import { guideForFile } from "@/lib/releases/assets";
+  import { REPO } from "@/lib/constants";
 
   let { dark, onToggle }: { dark: boolean; onToggle: () => void } = $props();
 
@@ -49,6 +51,17 @@
         ariaLabel="Sections"
       />
       <ThemeToggle {dark} {onToggle} />
+      <a
+        href={REPO}
+        class="gh"
+        target="_blank"
+        rel="noreferrer"
+        aria-label="Mareader on GitHub"
+        title="Mareader on GitHub"
+        data-testid="hdr-github"
+      >
+        <GithubMark size={18} />
+      </a>
       {#if best}
         <a
           href={best.asset.url}

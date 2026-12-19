@@ -148,41 +148,47 @@
     position: relative;
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    padding: 8px;
+    gap: 2px;
+    padding: 3px;
     border: 1px solid var(--hair);
-    border-radius: 18px;
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--bg) 58%, transparent);
   }
   .w-mark,
   .w-ghost {
     position: absolute;
-    left: 8px;
-    right: 8px;
+    left: 3px;
+    right: 3px;
     top: 0;
     height: var(--h);
-    border-radius: 12px;
+    border-radius: 999px;
     pointer-events: none;
     transform: translateY(var(--y));
   }
   .w-mark {
-    background: var(--card2);
-    border: 1px solid var(--hair);
+    background: var(--card);
+    box-shadow:
+      0 1px 5px rgba(0, 0, 0, 0.13),
+      0 0 0 1px var(--hair);
+  }
+  :global(.dark) .w-mark {
+    background: color-mix(in srgb, var(--fg) 9%, var(--card));
   }
   .w-ghost {
-    background: color-mix(in srgb, var(--card2) 55%, transparent);
+    background: color-mix(in srgb, var(--fg) 7%, transparent);
     opacity: 0;
     transition:
-      transform 0.18s ease-out,
-      height 0.18s ease-out,
-      opacity 0.15s;
+      transform 0.3s var(--ease),
+      height 0.3s var(--ease),
+      opacity 0.3s ease;
   }
   .w-ghost.on {
     opacity: 1;
   }
   .w-list.ready .w-mark {
     transition:
-      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
-      height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      transform 0.5s var(--ease),
+      height 0.5s var(--ease),
       opacity 0.2s;
   }
   .w-item {
@@ -192,12 +198,14 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    padding: 12px 14px;
-    border: 1px solid transparent;
-    border-radius: 12px;
+    height: 40px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
     background: none;
     color: var(--fg2);
     font: inherit;
+    font-size: 15px;
     text-align: left;
     cursor: pointer;
     transition: color 0.2s;

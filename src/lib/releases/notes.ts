@@ -12,9 +12,12 @@ export function isLegacyRelease(tag: string): boolean {
   );
 }
 
+// Notes may skip the Summary heading; then New and Fixes count.
+const SUMMARY_HEADING = /^ {0,3}##[ \t]+summary[ \t]*#*[ \t]*$/im;
+
 function summarySection(body: string): string | null {
   const entries: Record<SummarySection, string[]> = { New: [], Fixes: [] };
-  let insideSummary = false;
+  let insideSummary = !SUMMARY_HEADING.test(body);
   let current: SummarySection | null = null;
   let fence: { mark: string; length: number } | null = null;
 

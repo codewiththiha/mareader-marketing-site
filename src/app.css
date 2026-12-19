@@ -1133,6 +1133,24 @@ button:hover .pm-tux {
     text-align: left;
   }
 }
+/* Myanmar: title and switcher on the left, the donation card on the right */
+.sup-side,
+.sup-main {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .sup-split.local {
+    display: grid;
+    grid-template-columns: minmax(280px, 0.9fr) minmax(0, 1.5fr);
+    gap: clamp(32px, 4vw, 56px);
+    align-items: start;
+  }
+  .sup-split.local .sup-side {
+    position: sticky;
+    top: 104px;
+  }
+}
+
 .sup-story {
   display: grid;
   grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.7fr);

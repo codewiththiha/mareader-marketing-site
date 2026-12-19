@@ -1133,6 +1133,30 @@ button:hover .pm-tux {
     text-align: left;
   }
 }
+.sup-split {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 32px;
+  align-items: start;
+}
+.sup-side,
+.sup-main {
+  min-width: 0;
+}
+@media (min-width: 1024px) {
+  .sup-split {
+    grid-template-columns: minmax(300px, 0.95fr) minmax(0, 1.5fr);
+    gap: clamp(32px, 4vw, 56px);
+  }
+  .sup-side {
+    position: sticky;
+    top: 104px;
+  }
+  .sup-top {
+    margin-bottom: 28px;
+  }
+}
+
 .sup-story {
   display: grid;
   grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.7fr);

@@ -82,3 +82,18 @@ test("only allowed subsections and their direct bullets are used", () => {
     "### New\n\n- A visible feature.\n\n### Fixes\n\n- A visible fix."
   );
 });
+
+test("notes that skip the Summary heading still show their New and Fixes", () => {
+  const body = [
+    "### New",
+    "- Study as you read.",
+    "### Fixes",
+    "- Clicking a shaded word does nothing without a model.",
+    "## What's New",
+    "### Study mode",
+    "- A long detail that should not appear."
+  ].join("\n");
+  expect(releaseSummary(body)).toBe(
+    "### New\n\n- Study as you read.\n\n### Fixes\n\n- Clicking a shaded word does nothing without a model."
+  );
+});

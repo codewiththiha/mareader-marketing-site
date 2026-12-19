@@ -151,7 +151,7 @@
     gap: 2px;
     padding: 3px;
     border: 1px solid var(--hair);
-    border-radius: 22px;
+    border-radius: 18px;
     background: color-mix(in srgb, var(--bg) 58%, transparent);
   }
   .w-mark,
@@ -161,7 +161,7 @@
     right: 3px;
     top: 0;
     height: var(--h);
-    border-radius: 999px;
+    border-radius: 12px;
     pointer-events: none;
     transform: translateY(var(--y));
   }
@@ -198,10 +198,10 @@
     justify-content: space-between;
     align-items: center;
     gap: 8px;
-    height: 40px;
+    height: 42px;
     padding: 0 14px;
     border: 0;
-    border-radius: 999px;
+    border-radius: 12px;
     background: none;
     color: var(--fg2);
     font: inherit;
@@ -217,7 +217,7 @@
   .w-count {
     min-width: 22px;
     height: 22px;
-    border-radius: 999px;
+    border-radius: 8px;
     background: var(--hair);
     font-size: 12px;
     display: grid;
@@ -264,6 +264,9 @@
     gap: 24px;
     align-items: center;
     margin-top: 22px;
+  }
+  .w-qr :global(.qr) {
+    color: #0a0a0a;
   }
   .w-qr {
     flex: none;

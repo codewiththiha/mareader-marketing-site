@@ -276,6 +276,14 @@
     border-radius: 18px;
     line-height: 0;
   }
+  :global(.dark) .w-qr {
+    background: color-mix(in srgb, var(--fg) 5%, var(--card));
+    border: 1px solid var(--hair);
+    padding: 11px;
+  }
+  :global(.dark) .w-qr :global(.qr) {
+    color: #efeadf;
+  }
   .w-addr {
     display: flex;
     flex-direction: column;

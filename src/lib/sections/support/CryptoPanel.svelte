@@ -5,6 +5,41 @@
   import { WALLETS, groupAddress } from "@/lib/support/wallets";
 
   let selected = $state(WALLETS[0].id);
+  let list = $state<HTMLElement | undefined>();
+  let nodes = $state<Record<string, HTMLElement | undefined>>({});
+  let markY = $state(0);
+  let markH = $state(0);
+  let ghostY = $state(0);
+  let ghostH = $state(0);
+  let ghostOn = $state(false);
+  let ready = $state(false);
+
+  // Slides the selection mark to the chosen currency, like the Pill switcher.
+  function moveMark(id: string) {
+    const el = nodes[id];
+    if (!el) return;
+    markY = el.offsetTop;
+    markH = el.offsetHeight;
+    if (!ready) requestAnimationFrame(() => (ready = true));
+  }
+  function hoverTo(el: HTMLElement) {
+    ghostY = el.offsetTop;
+    ghostH = el.offsetHeight;
+    ghostOn = true;
+  }
+
+  $effect(() => {
+    moveMark(selected);
+  });
+  $effect(() => {
+    const el = list;
+    if (!el) return;
+    const measure = () => moveMark(selected);
+    const ro = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(measure);
+    ro?.observe(el);
+    document.fonts?.ready.then(measure);
+    return () => ro?.disconnect();
+  });
   let chainId = $state(WALLETS[0].chains?.[0]?.id ?? "");
   let wallet = $derived(WALLETS.find((w) => w.id === selected) ?? WALLETS[0]);
   let chains = $derived(wallet.chains ?? []);
@@ -19,7 +54,23 @@
 </script>
 
 <div class="wallets">
-  <nav class="w-list" aria-label="Currency">
+  <nav
+    class="w-list {ready ? 'ready' : ''}"
+    aria-label="Currency"
+    bind:this={list}
+    onmouseleave={() => (ghostOn = false)}
+  >
+    <span
+      class="w-ghost"
+      class:on={ghostOn}
+      style="--y:{ghostY}px;--h:{ghostH}px"
+      aria-hidden="true"
+    ></span>
+    <span
+      class="w-mark"
+      style="--y:{markY}px;--h:{markH}px;opacity:{markH ? 1 : 0}"
+      aria-hidden="true"
+    ></span>
     {#each WALLETS as w (w.id)}
       <button
         type="button"
@@ -27,7 +78,11 @@
         class:on={w.id === wallet.id}
         aria-current={w.id === wallet.id ? "true" : undefined}
         data-testid="wallet-select-{w.id}"
+        bind:this={nodes[w.id]}
         onclick={() => choose(w.id)}
+        onmouseenter={(e) => hoverTo(e.currentTarget)}
+        onfocus={(e) => hoverTo(e.currentTarget)}
+        onblur={() => (ghostOn = false)}
       >
         <span>{w.name}</span>
         {#if w.chains}<span class="w-count">{w.chains.length}</span>{/if}
@@ -90,6 +145,7 @@
     align-items: start;
   }
   .w-list {
+    position: relative;
     display: flex;
     flex-direction: column;
     gap: 4px;
@@ -97,7 +153,41 @@
     border: 1px solid var(--hair);
     border-radius: 18px;
   }
+  .w-mark,
+  .w-ghost {
+    position: absolute;
+    left: 8px;
+    right: 8px;
+    top: 0;
+    height: var(--h);
+    border-radius: 12px;
+    pointer-events: none;
+    transform: translateY(var(--y));
+  }
+  .w-mark {
+    background: var(--card2);
+    border: 1px solid var(--hair);
+  }
+  .w-ghost {
+    background: color-mix(in srgb, var(--card2) 55%, transparent);
+    opacity: 0;
+    transition:
+      transform 0.18s ease-out,
+      height 0.18s ease-out,
+      opacity 0.15s;
+  }
+  .w-ghost.on {
+    opacity: 1;
+  }
+  .w-list.ready .w-mark {
+    transition:
+      transform 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      height 0.28s cubic-bezier(0.2, 0.8, 0.2, 1),
+      opacity 0.2s;
+  }
   .w-item {
+    position: relative;
+    z-index: 1;
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -110,16 +200,10 @@
     font: inherit;
     text-align: left;
     cursor: pointer;
-    transition:
-      background-color 0.2s,
-      color 0.2s;
+    transition: color 0.2s;
   }
-  .w-item:hover {
-    color: var(--fg);
-  }
+  .w-item:hover,
   .w-item.on {
-    background: var(--card2);
-    border-color: var(--hair);
     color: var(--fg);
   }
   .w-count {
@@ -177,7 +261,9 @@
     flex: none;
     padding: 12px;
     background: #fff;
+    color: #0a0a0a;
     border-radius: 18px;
+    line-height: 0;
   }
   .w-addr {
     display: flex;

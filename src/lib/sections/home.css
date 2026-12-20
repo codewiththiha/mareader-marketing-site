@@ -1,76 +1,85 @@
-/* A quiet, full-viewport introduction. */
+/* A quiet, centred, full-viewport introduction. */
 .home-hero {
   display: flex;
   align-items: center;
   min-height: 100vh;
   min-height: 100dvh;
-  padding: 92px 0 48px;
+  padding: 104px 0 56px;
   overflow: hidden;
 }
 .home-hero .hero-inner {
-  display: grid;
-  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: clamp(36px, 4.5vw, 70px);
   width: 100%;
-  max-width: 1240px;
+  max-width: 900px;
+  text-align: center;
 }
-.hero-copy {
-  min-width: 0;
+.hero-app {
+  display: grid;
+  place-items: center;
+  width: 92px;
+  height: 92px;
+  border: 1px solid var(--hair);
+  border-radius: 24px;
+  background: var(--card);
 }
-.hero-copy h1 {
-  margin: 0;
+.hero-version {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  margin: 22px 0 0;
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 600;
+}
+.hero-version-tag {
+  padding: 2px 10px;
+  border: 1px solid var(--hair);
+  border-radius: 999px;
+  color: var(--fg2);
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+  font-weight: 500;
+}
+.home-hero h1 {
+  margin: 26px 0 0;
   font-family: var(--font-serif);
-  font-size: clamp(48px, 5.05vw, 70px);
+  font-size: clamp(48px, 6.2vw, 84px);
   font-weight: 500;
   letter-spacing: -0.04em;
-  line-height: 1.08;
+  line-height: 1.04;
   text-wrap: balance;
 }
-.hero-copy h1 span {
+.home-hero h1 span {
   display: block;
 }
 .hero-description {
-  max-width: 410px;
+  max-width: 540px;
   margin: 22px 0 0;
   color: var(--fg2);
-  font-size: 16px;
+  font-size: 17px;
   line-height: 1.7;
   text-wrap: pretty;
 }
 .hero-actions {
   display: flex;
   flex-wrap: wrap;
+  justify-content: center;
   gap: 10px;
-  margin-top: 28px;
+  margin-top: 32px;
 }
 .hero-actions a {
   text-decoration: none;
 }
 .hero-footnote {
-  margin: 16px 0 0;
+  margin: 18px 0 0;
   color: var(--fg2);
   font-size: 12px;
 }
 .hero-footnote span {
   margin: 0 5px;
   color: var(--gold);
-}
-.hero-visual {
-  min-width: 0;
-}
-.hero-art {
-  display: block;
-  width: 100%;
-  overflow: hidden;
-  aspect-ratio: 16 / 10;
-  border-radius: 9px;
-}
-.hero-art img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
 }
 
 /* Each preview is a separate, ordinary section. */
@@ -197,20 +206,8 @@
   opacity: 1;
 }
 @media (max-width: 800px) {
-  .home-hero .hero-inner {
-    display: flex;
-    flex-direction: column;
-    align-items: stretch;
-    gap: 34px;
-    max-width: 760px;
-  }
-  .hero-copy h1 {
-    font-size: clamp(44px, 7vw, 60px);
-  }
-  .hero-visual {
-    align-self: flex-end;
-    width: min(100%, max(300px, calc(150vh - 680px)));
-    width: min(100%, max(300px, calc(150dvh - 680px)));
+  .home-hero {
+    padding-top: 96px;
   }
   .feature-row,
   .feature-row.reverse {
@@ -224,12 +221,9 @@
 }
 @media (max-width: 560px) {
   .home-hero {
-    padding: 82px 0 26px;
+    padding: 88px 0 28px;
   }
-  .home-hero .hero-inner {
-    gap: 24px;
-  }
-  .hero-copy h1 {
+  .home-hero h1 {
     font-size: clamp(36px, 10vw, 44px);
   }
   .hero-description {
@@ -240,22 +234,12 @@
   }
   .hero-actions {
     gap: 8px;
-    margin-top: 20px;
+    margin-top: 22px;
   }
   .hero-actions a {
     padding-right: 14px;
     padding-left: 14px;
     font-size: 14px;
-  }
-  .hero-footnote {
-    margin-top: 11px;
-  }
-  .hero-visual {
-    width: min(100%, max(210px, calc(145vh - 640px)));
-    width: min(100%, max(210px, calc(145dvh - 640px)));
-  }
-  .hero-art {
-    aspect-ratio: 4 / 3;
   }
   .showcase {
     padding-top: 80px;

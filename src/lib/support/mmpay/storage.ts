@@ -1,5 +1,6 @@
 // Browser copies of the open payment and of an unfinished checkout request.
 import type { OrderStatus } from "./api";
+import type { Donor } from "./amount";
 
 export interface Donation {
   checkoutId: string;
@@ -11,11 +12,13 @@ export interface Donation {
   status: OrderStatus;
   transactionRefId: string | null;
   settledAt: number | null;
+  donor?: Donor;
 }
 
 export interface Intent {
   checkoutId: string;
   amount: number;
+  donor?: Donor;
 }
 
 export const DONATION_KEY = "mareader-donation";

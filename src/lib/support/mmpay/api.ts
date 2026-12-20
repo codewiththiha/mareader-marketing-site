@@ -69,3 +69,31 @@ export function cancelOrder(
     headers: { "x-cancel-token": cancelToken }
   });
 }
+
+export interface RecentDonor {
+  name: string;
+  message: string;
+  amount: number;
+  settledAt: number;
+}
+
+// Public list of paid donors, newest first. Empty when the service has none.
+export async function getDonors(): Promise<RecentDonor[]> {
+  try {
+    const data = await call<{ donors: RecentDonor[] }>("/api/donors?limit=20");
+    return data.donors ?? [];
+  } catch {
+    return [];
+  }
+}
+
+// Sent only after the payment is confirmed SUCCESS; the Worker checks it again.
+export function recordDonor(
+  orderId: string,
+  donor: { name: string; message: string }
+): Promise<void> {
+  return call<unknown>("/api/donors", {
+    method: "POST",
+    body: JSON.stringify({ orderId, name: donor.name, message: donor.message })
+  }).then(() => undefined);
+}

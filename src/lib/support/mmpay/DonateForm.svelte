@@ -1,6 +1,17 @@
 <script lang="ts">
   // DonateForm — presets, a whole-kyat field, and create or retry
-  import { checkAmount, formatMMK, PRESETS, sanitize, MIN_AMOUNT } from "./amount";
+  import {
+    checkAmount,
+    cleanDonor,
+    formatMMK,
+    MESSAGE_MAX,
+    MIN_AMOUNT,
+    NAME_MAX,
+    PRESETS,
+    sanitize,
+    type Donor
+  } from "./amount";
+  import { loadDonor, saveDonor } from "./donor";
 
   let {
     busy = false,
@@ -9,8 +20,18 @@
   }: {
     busy?: boolean;
     retryAmount?: number | null;
-    onCreate: (amount: number) => void;
+    onCreate: (amount: number, donor: Donor) => void;
   } = $props();
+
+  const remembered = loadDonor();
+  let donorName = $state(remembered.name);
+  let donorMessage = $state(remembered.message);
+  let donorOpen = $state(false);
+
+  // Saves donor fields as they are typed, to prefill later visits.
+  function rememberDonor(): void {
+    saveDonor(cleanDonor({ name: donorName, message: donorMessage }));
+  }
 
   const DECIMAL_MSG = "Kyat has no decimals. Enter whole numbers only.";
 
@@ -74,7 +95,9 @@
   function submit(e: SubmitEvent) {
     e.preventDefault();
     if (busy || !check.ok) return;
-    onCreate(check.amount);
+    const donor = cleanDonor({ name: donorName, message: donorMessage });
+    if (!locked) saveDonor(donor);
+    onCreate(check.amount, donor);
   }
 </script>
 
@@ -126,6 +149,55 @@
       <p class="mp-warn" role="alert" data-testid="decimal-warning">{warning}</p>
     {:else if minimumHint}
       <p class="mp-warn" role="alert" data-testid="minimum-warning">{minimumHint}</p>
+    {/if}
+  </div>
+
+  <div class="mp-section mp-donor">
+    <button
+      type="button"
+      class="mp-disclose"
+      aria-expanded={donorOpen}
+      aria-controls="donor-fields"
+      onclick={() => (donorOpen = !donorOpen)}
+      data-testid="donor-toggle"
+    >
+      <span>Add name and message</span>
+      <span class="mp-disclose-hint">optional</span>
+      <span class="mp-caret" aria-hidden="true">{donorOpen ? "−" : "+"}</span>
+    </button>
+    {#if donorOpen}
+      <div class="mp-donor-fields" id="donor-fields" data-testid="donor-fields">
+        <label class="mp-field-label" for="donor-name">
+          Name <span class="mp-count">{donorName.length}/{NAME_MAX}</span>
+        </label>
+        <div class="mp-field">
+          <input
+            id="donor-name"
+            type="text"
+            maxlength={NAME_MAX}
+            autocomplete="name"
+            placeholder="Shown with your message"
+            bind:value={donorName}
+            oninput={rememberDonor}
+            disabled={locked || busy}
+            data-testid="donor-name"
+          />
+        </div>
+        <label class="mp-field-label" for="donor-message">
+          Message <span class="mp-count">{donorMessage.length}/{MESSAGE_MAX}</span>
+        </label>
+        <div class="mp-field mp-field-area">
+          <textarea
+            id="donor-message"
+            rows="3"
+            maxlength={MESSAGE_MAX}
+            placeholder="Say something kind (optional)"
+            bind:value={donorMessage}
+            oninput={rememberDonor}
+            disabled={locked || busy}
+            data-testid="donor-message"></textarea>
+        </div>
+      </div>
     {/if}
   </div>
 

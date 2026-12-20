@@ -77,11 +77,11 @@ export interface RecentDonor {
   settledAt: number;
 }
 
-// Public list of paid donors, newest first. Empty when the service has none.
+// Newest paid donors, at most four. Empty when there are none.
 export async function getDonors(): Promise<RecentDonor[]> {
   try {
-    const data = await call<{ donors: RecentDonor[] }>("/api/donors?limit=20");
-    return data.donors ?? [];
+    const data = await call<{ donors: RecentDonor[] }>("/api/donors?limit=4");
+    return (data.donors ?? []).slice(0, 4);
   } catch {
     return [];
   }

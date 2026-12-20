@@ -1,12 +1,12 @@
 <script lang="ts">
-  // RecentDonors — the latest paid donations, names and messages as donors wrote them
+  // RecentDonors — latest paid donations, with names and messages
   import { formatMMK } from "./amount";
   import { getDonors, type RecentDonor } from "./api";
 
   let donors = $state<RecentDonor[]>([]);
   let loaded = $state(false);
 
-  // Loads on mount. The parent remounts it when a donor is recorded, so it reloads.
+  // Loads on mount; the parent remounts it after each recorded donor.
   $effect(() => {
     let cancelled = false;
     void getDonors().then((list) => {

@@ -1161,6 +1161,28 @@ button:hover .pm-tux {
   }
 }
 
+/* Myanmar on small screens: the form first, the recent donors after it */
+@media (max-width: 899px) {
+  .sup-split.local {
+    display: flex;
+    flex-direction: column;
+  }
+  .sup-split.local .sup-side {
+    display: contents;
+  }
+  .sup-split.local .sup-top,
+  .sup-split.local .sup-switch {
+    order: 1;
+  }
+  .sup-split.local .sup-main {
+    order: 2;
+  }
+  .sup-split.local .rd {
+    order: 3;
+    max-width: none;
+  }
+}
+
 .sup-story {
   display: grid;
   grid-template-columns: minmax(200px, 0.8fr) minmax(0, 1.7fr);

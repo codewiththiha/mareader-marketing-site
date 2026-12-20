@@ -35,3 +35,20 @@ export function checkAmount(value: string): AmountCheck {
 export function formatMMK(amount: number): string {
   return `${Math.trunc(amount).toLocaleString("en-US")} MMK`;
 }
+
+// Optional donor details shown in the recent donors list.
+export const NAME_MAX = 40;
+export const MESSAGE_MAX = 140;
+
+export interface Donor {
+  name: string;
+  message: string;
+}
+
+// Trims and caps the optional name and message; empty fields stay empty.
+export function cleanDonor(donor: Donor): Donor {
+  return {
+    name: donor.name.trim().slice(0, NAME_MAX),
+    message: donor.message.trim().slice(0, MESSAGE_MAX)
+  };
+}

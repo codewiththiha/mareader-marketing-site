@@ -1,5 +1,13 @@
 // session — the one open Support payment: create, restore, poll, settle, close
-import { ApiError, cancelOrder, createCheckout, getOrder, type OrderStatus } from "./api";
+import {
+  ApiError,
+  cancelOrder,
+  createCheckout,
+  getOrder,
+  recordDonor,
+  type OrderStatus
+} from "./api";
+import type { Donor } from "./amount";
 import { TIMER_SECONDS } from "./amount";
 import {
   clearDonation,
@@ -36,7 +44,9 @@ export const session = $state({
   busy: false,
   checking: false,
   failures: 0,
-  online: true
+  online: true,
+  // bumped once a donor row is recorded, so the recent list reloads
+  donorsVersion: 0
 });
 
 let refreshing = false;
@@ -74,6 +84,12 @@ function settle(status: OrderStatus, ref: string | null): void {
   const d = session.donation;
   if (!d) return;
   begin({ ...d, status, transactionRefId: ref ?? d.transactionRefId, settledAt: Date.now() });
+  // Donor details are sent only once the payment is confirmed SUCCESS.
+  if (status === "SUCCESS" && d.donor) {
+    recordDonor(d.orderId, d.donor)
+      .then(() => (session.donorsVersion += 1))
+      .catch(() => {});
+  }
 }
 
 function idle(notice: string, retryAmount: number | null = null): void {
@@ -115,7 +131,8 @@ async function prepare(intent: Intent, attempt = 1): Promise<void> {
       expiresAt: Date.now() + TIMER_SECONDS * 1000,
       status: "PENDING",
       transactionRefId: null,
-      settledAt: null
+      settledAt: null,
+      donor: intent.donor
     });
   } catch (err) {
     if (err instanceof ApiError && err.status === 400) {
@@ -134,14 +151,14 @@ async function prepare(intent: Intent, attempt = 1): Promise<void> {
   }
 }
 
-export function create(amount: number): void {
+export function create(amount: number, donor?: Donor): void {
   if (session.phase !== "idle" || session.busy) return;
   const open = loadDonation();
   if (open?.status === "PENDING") {
     begin(open);
     return;
   }
-  const intent = loadIntent() ?? { checkoutId: newCheckoutId(), amount };
+  const intent = loadIntent() ?? { checkoutId: newCheckoutId(), amount, donor };
   void prepare(intent);
 }
 

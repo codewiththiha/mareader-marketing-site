@@ -5,6 +5,8 @@
   import Pill from "@/lib/components/Pill.svelte";
   import CryptoPanel from "./support/CryptoPanel.svelte";
   import LocalPanel from "./support/LocalPanel.svelte";
+  import { session } from "@/lib/support/mmpay/session.svelte";
+  import RecentDonors from "@/lib/support/mmpay/RecentDonors.svelte";
   import { reveal } from "@/lib/actions/reveal.svelte";
 
   let method = $derived(support.method);
@@ -43,6 +45,12 @@
           <ArrowRight size={14} strokeWidth={1.9} class="sup-alt-arrow" />
         </button>
       </div>
+
+      {#if method === "local"}
+        {#key session.donorsVersion}
+          <RecentDonors />
+        {/key}
+      {/if}
     </div>
 
     <div class="sup-main">

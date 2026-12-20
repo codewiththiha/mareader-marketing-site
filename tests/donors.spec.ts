@@ -1,4 +1,4 @@
-// Donor name and message: optional fields, recent donors list, and recording only after SUCCESS.
+// Donor name and message; recording only after SUCCESS.
 import { test, expect, type Page } from "@playwright/test";
 
 const SHOTS = "/home/user/reports/donors";
@@ -13,7 +13,7 @@ interface Seen {
   orderStatus: string;
 }
 
-// Mock donation server: a checkout that stays PENDING until the test flips it to SUCCESS.
+// Mock donation server; the order stays PENDING until flipped to SUCCESS.
 async function mockServer(page: Page, seed: Seen["donors"]): Promise<Seen> {
   const seen: Seen = { posts: [], donors: [...seed], orderStatus: "PENDING" };
   const orderId = "MRDONOR0000000001";
@@ -35,7 +35,7 @@ async function mockServer(page: Page, seed: Seen["donors"]): Promise<Seen> {
     await route.fulfill({
       status: 200,
       contentType: "application/json",
-      body: JSON.stringify({ donors: seen.donors.slice(0, 20) })
+      body: JSON.stringify({ donors: seen.donors.slice(0, 4) })
     });
   });
 

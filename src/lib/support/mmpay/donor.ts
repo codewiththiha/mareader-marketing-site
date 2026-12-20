@@ -18,6 +18,6 @@ export function saveDonor(donor: Donor): void {
   try {
     localStorage.setItem(KEY, JSON.stringify(cleanDonor(donor)));
   } catch {
-    // storage full or blocked: the fields still work, they just are not remembered
+    // Storage full or blocked: fields still work, just not remembered
   }
 }

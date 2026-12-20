@@ -1,59 +1,51 @@
 <script lang="ts">
   import { ArrowDownRight, Download } from "@lucide/svelte";
   import FeaturePreview from "@/lib/components/Preview/FeaturePreview.svelte";
-  import { PREVIEWS, previewAsset } from "@/lib/previews";
-  import { useTheme } from "@/lib/stores/theme.svelte";
+  import Logo from "@/lib/components/Logo.svelte";
+  import { PREVIEWS } from "@/lib/previews";
   import { platform } from "@/lib/platform.svelte";
   import { bestFor, OS_LABEL } from "@/lib/downloads";
   import { guideForFile } from "@/lib/releases/assets";
   import { href } from "@/lib/router.svelte";
+  import { releases } from "@/lib/releases/refresh.svelte";
   import Facts from "./Facts.svelte";
   import DownloadSection from "./DownloadSection.svelte";
   import SupportTeaser from "./SupportTeaser.svelte";
   import { reveal } from "@/lib/actions/reveal.svelte";
 
-  const theme = useTheme();
   let heroBest = $derived(platform.mobile ? null : bestFor(platform.os, platform.arch));
 </script>
 
 <section class="home-hero" aria-labelledby="hero-title">
   <div class="wrap hero-inner">
-    <div class="hero-copy">
-      <h1 id="hero-title">Read the way <span>your eyes like.</span></h1>
-      <p class="hero-description">
-        A calm reader for PDF and EPUB, with themes, panes, AI and voices that bend to you.
+    <div class="hero-app" aria-hidden="true">
+      <Logo size={76} />
+    </div>
+    {#if releases.latest}
+      <p class="hero-version">
+        <span class="hero-version-tag">{releases.latest.tag}</span>
+        <span>Mareader</span>
       </p>
-      <div class="hero-actions">
-        <a
-          href={heroBest ? heroBest.asset.url : href("downloads")}
-          class="btn-primary"
-          data-download-guide={heroBest ? guideForFile(heroBest.asset.name) : undefined}
-          data-testid="hero-dl"
-        >
-          <Download size={17} strokeWidth={2} />
-          {heroBest ? `Download for ${OS_LABEL[heroBest.os]}` : "Download free"}
-        </a>
-        <a href={href("downloads")} class="btn-ghost">
-          Other systems <ArrowDownRight size={15} />
-        </a>
-      </div>
-      <p class="hero-footnote">Free &amp; open source <span>·</span> Made for desktop</p>
+    {/if}
+    <h1 id="hero-title">Read the way <span>your eyes like.</span></h1>
+    <p class="hero-description">
+      A calm reader for PDF and EPUB, with themes, panes, AI and voices that bend to you.
+    </p>
+    <div class="hero-actions">
+      <a
+        href={heroBest ? heroBest.asset.url : href("downloads")}
+        class="btn-primary"
+        data-download-guide={heroBest ? guideForFile(heroBest.asset.name) : undefined}
+        data-testid="hero-dl"
+      >
+        <Download size={17} strokeWidth={2} />
+        {heroBest ? `Download for ${OS_LABEL[heroBest.os]}` : "Download free"}
+      </a>
+      <a href={href("downloads")} class="btn-ghost">
+        Other systems <ArrowDownRight size={15} />
+      </a>
     </div>
-    <div class="hero-visual">
-      <picture class="hero-art">
-        <source
-          media="(max-width: 560px)"
-          srcset={previewAsset(theme.dark ? "hero-mobile-dark.jpg" : "hero-mobile-light.jpg")}
-        />
-        <img
-          src={previewAsset(theme.dark ? "hero-dark.jpg" : "hero-light.jpg")}
-          width="1024"
-          height="640"
-          alt="Four reading panes open in Mareader, showing books and PDFs."
-          fetchpriority="high"
-        />
-      </picture>
-    </div>
+    <p class="hero-footnote">Free &amp; open source <span>·</span> Made for desktop</p>
   </div>
 </section>
 

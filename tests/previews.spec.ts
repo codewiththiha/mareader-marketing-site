@@ -38,11 +38,8 @@ test("the hero fills the first viewport without scroll prompts", async ({ page }
   await expect(page.getByRole("heading", { name: "Limitless themes." })).toBeVisible();
 });
 
-test("the hero has no backdrop or gradient and keeps its responsive split layout", async ({
-  page
-}) => {
+test("the hero has no backdrop or gradient and stays centred on every width", async ({ page }) => {
   await page.emulateMedia({ colorScheme: "light", reducedMotion: "reduce" });
-  await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/", { waitUntil: "networkidle" });
   const backgrounds = await page.locator(".home-hero").evaluate((hero) => {
     return [hero, ...hero.querySelectorAll("*")].flatMap((element) =>
@@ -52,30 +49,24 @@ test("the hero has no backdrop or gradient and keeps its responsive split layout
     );
   });
   expect(backgrounds.every((background) => !/gradient/i.test(background))).toBe(true);
-  async function assertNoBackdrop() {
-    const visual = await page.locator(".hero-visual").evaluate((element) => ({
-      background: getComputedStyle(element).backgroundColor,
-      beforeContent: getComputedStyle(element, "::before").content,
-      beforeBackground: getComputedStyle(element, "::before").backgroundColor,
-      afterContent: getComputedStyle(element, "::after").content
-    }));
-    expect(visual.background).toBe("rgba(0, 0, 0, 0)");
-    expect(visual.beforeContent).toMatch(/^(none|normal)$/);
-    expect(visual.beforeBackground).toBe("rgba(0, 0, 0, 0)");
-    expect(visual.afterContent).toMatch(/^(none|normal)$/);
+  for (const { width, height } of [
+    { width: 390, height: 844 },
+    { width: 1280, height: 900 },
+    { width: 1440, height: 900 }
+  ]) {
+    await page.setViewportSize({ width, height });
+    const hero = (await page.locator(".hero-inner").boundingBox())!;
+    const icon = (await page.locator(".hero-app").boundingBox())!;
+    const title = (await page.locator(".home-hero h1").boundingBox())!;
+    const actions = (await page.locator(".hero-actions").boundingBox())!;
+    const centre = width / 2;
+    expect(Math.abs(icon.x + icon.width / 2 - centre)).toBeLessThan(2);
+    expect(Math.abs(title.x + title.width / 2 - centre)).toBeLessThan(2);
+    expect(Math.abs(actions.x + actions.width / 2 - centre)).toBeLessThan(2);
+    expect(hero.width).toBeLessThanOrEqual(width);
+    expect(icon.y).toBeLessThan(title.y);
+    expect(title.y).toBeLessThan(actions.y);
   }
-  await assertNoBackdrop();
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
-  await assertNoBackdrop();
-  const desktopCopy = (await page.locator(".hero-copy").boundingBox())!;
-  const desktopArt = (await page.locator(".hero-art").boundingBox())!;
-  expect(desktopCopy.x + desktopCopy.width).toBeLessThan(desktopArt.x);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await assertNoBackdrop();
-  const mobileCopy = (await page.locator(".hero-copy").boundingBox())!;
-  const mobileArt = (await page.locator(".hero-art").boundingBox())!;
-  expect(mobileCopy.y + mobileCopy.height).toBeLessThan(mobileArt.y);
 });
 
 test("navigation floats without a bar and uses the switch pill", async ({ page }) => {
@@ -98,33 +89,12 @@ test("navigation floats without a bar and uses the switch pill", async ({ page }
   await expect(page).toHaveURL(/#\/releases/);
 });
 
-test("the four-pane hero adapts to screen size and theme", async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await page.emulateMedia({ colorScheme: "light" });
-  await page.goto("/", { waitUntil: "networkidle" });
-  const hero = page.getByRole("img", { name: /Four reading panes open/ });
-  const currentSrc = () => hero.evaluate((image: HTMLImageElement) => image.currentSrc);
-  const height = () => hero.evaluate((image: HTMLImageElement) => image.naturalHeight);
-
-  await expect.poll(currentSrc).toMatch(/\/demos\/hero-light\.jpg$/);
-  await expect.poll(height).toBe(640);
-  await page.getByRole("button", { name: "Switch to dark theme" }).click();
-  await expect.poll(currentSrc).toMatch(/\/demos\/hero-dark\.jpg$/);
-
-  await page.setViewportSize({ width: 390, height: 844 });
-  await expect.poll(currentSrc).toMatch(/\/demos\/hero-mobile-dark\.jpg$/);
-  await expect.poll(height).toBe(768);
-  await page.getByRole("button", { name: "Switch to light theme" }).click();
-  await expect.poll(currentSrc).toMatch(/\/demos\/hero-mobile-light\.jpg$/);
-  await expect.poll(height).toBe(768);
-});
-
 test("borderless previews alternate beside their descriptions and stack on phones", async ({
   page
 }) => {
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto("/", { waitUntil: "networkidle" });
-  for (const selector of [".hero-visual", ".hero-art", ".preview-card", ".preview-screen"]) {
+  for (const selector of [".preview-card", ".preview-screen"]) {
     const element = page.locator(selector).first();
     await expect(element).toHaveCSS("border-top-width", "0px");
     await expect(element).toHaveCSS("padding-top", "0px");
@@ -317,9 +287,9 @@ test("touch-sized iPhone view plays the preview inline", async ({ browser, brows
     expect(Math.abs(primary.y - other.y)).toBeLessThan(1);
     expect(primary.height).toBeGreaterThanOrEqual(44);
     expect(other.height).toBeGreaterThanOrEqual(44);
-    const hero = (await page.locator(".hero-art").boundingBox())!;
+    const heroActions = (await page.locator(".hero-actions").boundingBox())!;
     const showcase = (await page.locator(".showcase").boundingBox())!;
-    expect(hero.y + hero.height).toBeLessThanOrEqual(640);
+    expect(heroActions.y + heroActions.height).toBeLessThanOrEqual(640);
     expect(showcase.y).toBeGreaterThanOrEqual(639);
 
     const video = page.locator('[data-preview="dictionary"] video');

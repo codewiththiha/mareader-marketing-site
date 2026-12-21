@@ -9,7 +9,6 @@
     create,
     done,
     expire,
-    refresh,
     remainingSeconds,
     session,
     start,
@@ -67,7 +66,6 @@
       busy={session.busy}
       checking={session.checking}
       checkError={session.checkError}
-      onCheck={refresh}
       onCancel={cancel}
       onDone={done}
     />

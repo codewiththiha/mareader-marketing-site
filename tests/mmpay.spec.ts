@@ -422,7 +422,7 @@ test("a stale checkout conflict retries with a fresh checkout id", async ({ page
   expect(backend.orders.size).toBe(1);
 });
 
-test("a failed status check offers guidance and Check again recovers", async ({ page }) => {
+test("a failed status check offers guidance and recovers automatically", async ({ page }) => {
   const backend = await mockBackend(page);
   await open(page);
   await pay(page, "1000");
@@ -431,11 +431,10 @@ test("a failed status check offers guidance and Check again recovers", async ({ 
   await expect(page.getByTestId("check-error")).toContainText("MyanMyanPay", {
     timeout: 10000
   });
-  await expect(page.getByTestId("check-again")).toBeEnabled();
+  await expect(page.getByTestId("check-again")).toHaveCount(0);
   backend.orderError = null;
   backend.orders.get(orderId)!.status = "SUCCESS";
   backend.orders.get(orderId)!.transactionRefId = "REF-CHECK";
-  await page.getByTestId("check-again").click();
   await expect(page.getByTestId("payment-card")).toContainText("Payment received", {
     timeout: 10000
   });

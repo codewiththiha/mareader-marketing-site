@@ -145,19 +145,19 @@ function forget(notice: string): void {
 function pollProblem(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.kind === "timeout") {
-      return "Checking the payment timed out. Try a VPN or switch Wi-Fi/mobile data, then Check again.";
+      return "Checking the payment timed out. Trying again. Use a VPN or switch Wi-Fi/mobile data if it keeps happening.";
     }
     if (err.kind === "network" || err.kind === "blocked" || err.kind === "bad_response") {
-      return "Can't reach the payment service from this network. In Myanmar, some ISPs block payment services: try a VPN or switch Wi-Fi/mobile data, then Check again.";
+      return "Can't reach the payment service from this network. In Myanmar, some ISPs block payment services: try a VPN or switch Wi-Fi/mobile data. Retrying automatically.";
     }
     if (err.status === 502) {
-      return "MyanMyanPay didn't respond just now. Check again in a moment.";
+      return "MyanMyanPay didn't respond just now. Retrying automatically.";
     }
     if (err.status === 429) {
-      return "Too many checks from your network. Wait a moment, then Check again.";
+      return "Too many checks from your network. Waiting a moment before trying again.";
     }
   }
-  return "Couldn't check the payment just now. Check again in a moment.";
+  return "Couldn't check the payment just now. Retrying automatically.";
 }
 
 function prepareNotice(err: unknown): string {

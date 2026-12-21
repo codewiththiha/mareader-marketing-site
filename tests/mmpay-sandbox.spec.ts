@@ -1,6 +1,6 @@
 // Sandbox tests: real donation Worker and MMPay sandbox.
 // Skipped unless MMPAY_SECRET_KEY is set.
-import { createHmac } from "node:crypto";
+import { createHmac, randomBytes } from "node:crypto";
 import { test, expect, type Page, type APIRequestContext } from "@playwright/test";
 
 const SECRET = process.env.MMPAY_SECRET_KEY;
@@ -18,11 +18,17 @@ async function sendCallback(
   secret: string = SECRET!
 ) {
   const body = JSON.stringify({
-    condition: "PRISTINE",
-    transactionRefId: `SBX${Date.now()}`,
+    currency: "MMK",
+    method: "QR",
+    vendor: "KBZPay",
+    condition: "PRESTINE",
+    customMessage: "",
+    vendorQrRefId: Date.now().toString(),
+    transactionRefId: "",
+    callbackUrl: "",
     ...payload
   });
-  const nonce = Date.now().toString();
+  const nonce = randomBytes(8).toString("hex");
   const signature = createHmac("sha256", secret).update(`${nonce}.${body}`).digest("hex");
   const response = await request.post(`${WORKER}/webhooks/mmpay`, {
     headers: {

@@ -1,4 +1,5 @@
-// session — the one open Support payment: create, restore, poll, settle, close
+// session — the one open Support payment: create, restore, watch, settle, close
+import { SvelteSet } from "svelte/reactivity";
 import {
   ApiError,
   cancelOrder,
@@ -40,6 +41,7 @@ export const session = $state({
   retryAmount: null as number | null,
   notice: "",
   warning: "",
+  checkError: "",
   now: Date.now(),
   busy: false,
   checking: false,
@@ -52,6 +54,7 @@ export const session = $state({
 let refreshing = false;
 let expiring = false;
 let started = false;
+const donorPosts = new SvelteSet<string>();
 
 const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms));
 
@@ -74,22 +77,53 @@ function begin(d: Donation): void {
   session.retryAmount = null;
   session.notice = "";
   session.warning = "";
+  session.checkError = "";
   session.failures = 0;
   session.now = Date.now();
   saveDonation(d);
   clearIntent();
 }
 
+function markDonorRecorded(orderId: string): void {
+  session.donorsVersion += 1;
+  const current = session.donation;
+  if (!current || current.orderId !== orderId) return;
+  const next = { ...current, donorRecorded: true };
+  session.donation = next;
+  saveDonation(next);
+}
+
+// Donor details are sent only once the payment is confirmed SUCCESS.
+function recordDonation(d: Donation, attempt = 0): void {
+  if (d.status !== "SUCCESS" || !d.donor || d.donorRecorded) return;
+  if (donorPosts.has(d.orderId)) return;
+  donorPosts.add(d.orderId);
+  recordDonor(d.orderId, d.donor)
+    .then(() => markDonorRecorded(d.orderId))
+    .catch((err) => {
+      if (err instanceof ApiError && err.status === 409 && err.code === "already_recorded") {
+        markDonorRecorded(d.orderId);
+        return;
+      }
+      if (attempt < 3) {
+        const wait = [2000, 5000, 10000][attempt];
+        setTimeout(() => {
+          const current = session.donation;
+          if (current?.orderId === d.orderId && current.status === "SUCCESS") {
+            recordDonation(current, attempt + 1);
+          }
+        }, wait);
+      }
+    })
+    .finally(() => donorPosts.delete(d.orderId));
+}
+
 function settle(status: OrderStatus, ref: string | null): void {
   const d = session.donation;
-  if (!d) return;
-  begin({ ...d, status, transactionRefId: ref ?? d.transactionRefId, settledAt: Date.now() });
-  // Donor details are sent only once the payment is confirmed SUCCESS.
-  if (status === "SUCCESS" && d.donor) {
-    recordDonor(d.orderId, d.donor)
-      .then(() => (session.donorsVersion += 1))
-      .catch(() => {});
-  }
+  if (!d || d.status !== "PENDING") return;
+  begin({ ...d, status, transactionRefId: ref || d.transactionRefId, settledAt: Date.now() });
+  const settled = session.donation;
+  if (settled) recordDonation(settled);
 }
 
 function idle(notice: string, retryAmount: number | null = null): void {
@@ -106,6 +140,46 @@ function forget(notice: string): void {
   idle(notice);
   session.warning = "";
   session.failures = 0;
+}
+
+function pollProblem(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.kind === "timeout") {
+      return "Checking the payment timed out. Try a VPN or switch Wi-Fi/mobile data, then Check again.";
+    }
+    if (err.kind === "network" || err.kind === "blocked" || err.kind === "bad_response") {
+      return "Can't reach the payment service from this network. In Myanmar, some ISPs block payment services: try a VPN or switch Wi-Fi/mobile data, then Check again.";
+    }
+    if (err.status === 502) {
+      return "MyanMyanPay didn't respond just now. Check again in a moment.";
+    }
+    if (err.status === 429) {
+      return "Too many checks from your network. Wait a moment, then Check again.";
+    }
+  }
+  return "Couldn't check the payment just now. Check again in a moment.";
+}
+
+function prepareNotice(err: unknown): string {
+  if (err instanceof ApiError) {
+    if (err.kind === "timeout") {
+      return "The payment server timed out. Try a VPN or switch Wi-Fi/mobile data, then Retry. Retrying reuses the same payment, so no duplicate is created.";
+    }
+    if (err.kind === "network" || err.kind === "blocked" || err.kind === "bad_response") {
+      return "Can't reach the payment server from this network. In Myanmar, some ISPs block payment services: try a VPN or switch Wi-Fi/mobile data, then Retry. No duplicate payment will be created.";
+    }
+    if (err.status === 429) {
+      const wait = err.retryAfter ? ` Wait ${err.retryAfter}s` : " Wait a few minutes";
+      return `Too many payment attempts from your network.${wait}, or switch Wi-Fi/mobile data or a VPN, then Retry.`;
+    }
+    if (err.status === 502) {
+      return "MyanMyanPay didn't respond. Check your connection or turn on a VPN, then Retry. No duplicate payment will be created.";
+    }
+    if (err.status === 503) {
+      return "Donations are not configured right now. Please try again later.";
+    }
+  }
+  return "Connection problem. Retry reuses the same payment, so no duplicate is created. If it keeps failing, try a VPN or switch networks.";
 }
 
 // Retries reuse the saved checkout id, so the server returns the same order.
@@ -144,10 +218,12 @@ async function prepare(intent: Intent, attempt = 1): Promise<void> {
       setTimeout(() => void prepare(intent, attempt + 1), PREP_WAIT_MS);
       return;
     }
-    idle(
-      "Connection problem. Retry reuses the same payment, so no duplicate is created.",
-      intent.amount
-    );
+    if (err instanceof ApiError && err.code === "order_exists" && attempt < PREP_TRIES) {
+      clearIntent();
+      void prepare({ ...intent, checkoutId: newCheckoutId() }, attempt + 1);
+      return;
+    }
+    idle(prepareNotice(err), intent.amount);
   }
 }
 
@@ -162,6 +238,41 @@ export function create(amount: number, donor?: Donor): void {
   void prepare(intent);
 }
 
+// Long-polls while open, so a webhook updates the page right away.
+export async function watch(stop: () => boolean): Promise<void> {
+  while (!stop() && session.phase === "pending" && session.donation?.status === "PENDING") {
+    const d = session.donation;
+    if (!d) return;
+    const startedAt = Date.now();
+    try {
+      const order = await getOrder(d.orderId, 8);
+      if (stop() || session.donation?.orderId !== d.orderId || session.phase !== "pending") return;
+      session.failures = 0;
+      session.checkError = "";
+      if (order.status !== "PENDING") {
+        const timedOut = remainingSeconds() === 0;
+        const status = order.status === "CANCELLED" && timedOut ? "EXPIRED" : order.status;
+        settle(status, order.transactionRefId);
+        return;
+      }
+      if (session.donation && order.transactionRefId !== session.donation.transactionRefId) {
+        session.donation = { ...session.donation, transactionRefId: order.transactionRefId };
+        saveDonation(session.donation);
+      }
+      if (Date.now() - startedAt < 1000) await pause(1500);
+    } catch (err) {
+      if (stop() || session.donation?.orderId !== d.orderId) return;
+      if (err instanceof ApiError && err.status === 404) {
+        forget("We couldn't find that payment, so it was cleared. You can start a new one.");
+        return;
+      }
+      session.failures += 1;
+      session.checkError = pollProblem(err);
+      await pause(Math.min(1500 * 2 ** Math.min(session.failures - 1, 2), 6000));
+    }
+  }
+}
+
 export async function refresh(): Promise<void> {
   const d = session.donation;
   if (!d || d.status !== "PENDING" || refreshing) return;
@@ -169,6 +280,7 @@ export async function refresh(): Promise<void> {
   try {
     const order = await getOrder(d.orderId);
     session.failures = 0;
+    session.checkError = "";
     if (order.status !== "PENDING") {
       // A timer that ran out and was then closed at MMPay reads as expired.
       const timedOut = remainingSeconds() === 0;
@@ -185,6 +297,7 @@ export async function refresh(): Promise<void> {
       forget("We couldn't find that payment, so it was cleared. You can start a new one.");
     } else {
       session.failures += 1;
+      session.checkError = pollProblem(err);
     }
   } finally {
     refreshing = false;
@@ -224,7 +337,7 @@ export async function expire(): Promise<void> {
       settle("EXPIRED", ref);
       return;
     }
-    // Unconfirmed close: keep it open and let polling decide.
+    // Unconfirmed close: keep it open and let watching decide.
     session.checking = true;
   } finally {
     expiring = false;
@@ -255,7 +368,10 @@ async function restore(): Promise<void> {
   const d = loadDonation();
   if (d) {
     begin(d);
-    if (d.status !== "PENDING") return;
+    if (d.status !== "PENDING") {
+      if (session.donation) recordDonation(session.donation);
+      return;
+    }
     if (d.expiresAt <= Date.now()) return expire();
     return refresh();
   }
@@ -288,6 +404,7 @@ export function start(): () => void {
   };
   const onOnline = () => {
     session.online = true;
+    if (session.donation) recordDonation(session.donation);
     void refresh();
   };
   const onOffline = () => {

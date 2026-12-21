@@ -19,6 +19,9 @@ interface Backend {
   hangOrders: boolean;
   missingOrders: boolean;
   cancelFails: boolean;
+  orderError: number | null;
+  conflictCheckouts: number;
+  checkoutErrors: { status: number; body: string; type?: string; retryAfter?: string } | null;
 }
 
 // A stateful stand-in for the donation server, so edge cases reproduce.
@@ -31,13 +34,36 @@ async function mockBackend(page: Page): Promise<Backend> {
     hangCheckout: false,
     hangOrders: false,
     missingOrders: false,
-    cancelFails: false
+    cancelFails: false,
+    orderError: null,
+    conflictCheckouts: 0,
+    checkoutErrors: null
   };
   let seq = 0;
 
   await page.route("**/api/checkout", async (route) => {
     const body = route.request().postDataJSON() as { checkoutId: string; amount: number };
     backend.checkoutBodies.push(body);
+    if (backend.checkoutErrors) {
+      const failure = backend.checkoutErrors;
+      backend.checkoutErrors = null;
+      await route.fulfill({
+        status: failure.status,
+        contentType: failure.type ?? "application/json",
+        headers: failure.retryAfter ? { "retry-after": failure.retryAfter } : {},
+        body: failure.body
+      });
+      return;
+    }
+    if (backend.conflictCheckouts > 0) {
+      backend.conflictCheckouts -= 1;
+      await route.fulfill({
+        status: 409,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "order_exists" })
+      });
+      return;
+    }
     let order = backend.byCheckout.get(body.checkoutId);
     if (!order) {
       seq += 1;
@@ -66,6 +92,14 @@ async function mockBackend(page: Page): Promise<Backend> {
     const parts = new URL(route.request().url()).pathname.split("/");
     const orderId = decodeURIComponent(parts[3]);
     if (backend.hangOrders) return;
+    if (backend.orderError !== null) {
+      await route.fulfill({
+        status: backend.orderError,
+        contentType: "application/json",
+        body: JSON.stringify({ error: "upstream_failed" })
+      });
+      return;
+    }
     const order = backend.orders.get(orderId);
     if (!order || backend.missingOrders) {
       await route.fulfill({
@@ -314,4 +348,97 @@ test("a payment that no longer exists is cleared with a notice", async ({ page }
   await expect(page.getByTestId("notice")).toContainText("couldn't find that payment");
   await expect(page.getByTestId("donate-form")).toBeVisible();
   expect(await page.evaluate((key) => localStorage.getItem(key), SAVED)).toBeNull();
+});
+
+test("an empty transaction ref reads as awaiting payment, then none", async ({ page }) => {
+  const backend = await mockBackend(page);
+  await open(page);
+  await pay(page, "1000");
+  const card = page.getByTestId("payment-card");
+  await expect(page.getByTestId("modal-ref")).toHaveText("Awaiting payment");
+  const orderId = await page.getByTestId("modal-order").innerText();
+  const order = backend.orders.get(orderId)!;
+  order.status = "SUCCESS";
+  order.transactionRefId = "";
+  await expect(card).toContainText("Payment received", { timeout: 10000 });
+  await expect(page.getByTestId("modal-ref")).toHaveText("None");
+  await expect(page.getByTestId("modal-ref")).not.toHaveText("Awaiting payment");
+});
+
+test("a blocked checkout response explains VPN guidance and keeps retry", async ({ page }) => {
+  const backend = await mockBackend(page);
+  backend.checkoutErrors = {
+    status: 403,
+    type: "text/html",
+    body: "<!doctype html><html><body>Blocked</body></html>"
+  };
+  await open(page);
+  await page.getByTestId("preset-5000").click();
+  await page.getByTestId("create-payment").click();
+  const notice = page.getByTestId("notice");
+  await expect(notice).toContainText("VPN");
+  await expect(notice).toContainText("Wi-Fi/mobile data");
+  await expect(page.getByTestId("retry-banner")).toBeVisible();
+  await expect(page.getByTestId("donate-form")).toBeVisible();
+});
+
+test("a rate limited checkout shows the wait from retry-after", async ({ page }) => {
+  const backend = await mockBackend(page);
+  backend.checkoutErrors = {
+    status: 429,
+    retryAfter: "120",
+    body: JSON.stringify({ error: "rate_limited" })
+  };
+  await open(page);
+  await page.getByTestId("preset-1000").click();
+  await page.getByTestId("create-payment").click();
+  const notice = page.getByTestId("notice");
+  await expect(notice).toContainText("Too many payment attempts");
+  await expect(notice).toContainText("Wait 120s");
+  await expect(notice).toContainText("VPN");
+});
+
+test("a network failure during checkout gives VPN guidance", async ({ page }) => {
+  const backend = await mockBackend(page);
+  await open(page);
+  await page.route("**/api/checkout", (route) => route.abort());
+  await page.getByTestId("preset-1000").click();
+  await page.getByTestId("create-payment").click();
+  const notice = page.getByTestId("notice");
+  await expect(notice).toContainText("Can't reach the payment server");
+  await expect(notice).toContainText("VPN");
+  expect(backend.checkoutBodies).toHaveLength(0);
+});
+
+test("a stale checkout conflict retries with a fresh checkout id", async ({ page }) => {
+  const backend = await mockBackend(page);
+  backend.conflictCheckouts = 1;
+  await open(page);
+  await page.getByTestId("preset-2500").click();
+  await page.getByTestId("create-payment").click();
+  await expect(page.getByTestId("payment-card")).toBeVisible();
+  expect(backend.checkoutBodies).toHaveLength(2);
+  expect(backend.checkoutBodies[1].checkoutId).not.toBe(backend.checkoutBodies[0].checkoutId);
+  expect(backend.orders.size).toBe(1);
+});
+
+test("a failed status check offers guidance and Check again recovers", async ({ page }) => {
+  const backend = await mockBackend(page);
+  await open(page);
+  await pay(page, "1000");
+  const orderId = await page.getByTestId("modal-order").innerText();
+  backend.orderError = 502;
+  await expect(page.getByTestId("check-error")).toContainText("MyanMyanPay", {
+    timeout: 10000
+  });
+  await expect(page.getByTestId("check-again")).toBeEnabled();
+  backend.orderError = null;
+  backend.orders.get(orderId)!.status = "SUCCESS";
+  backend.orders.get(orderId)!.transactionRefId = "REF-CHECK";
+  await page.getByTestId("check-again").click();
+  await expect(page.getByTestId("payment-card")).toContainText("Payment received", {
+    timeout: 10000
+  });
+  await expect(page.getByTestId("modal-ref")).toHaveText("REF-CHECK");
+  await expect(page.getByTestId("check-error")).toHaveCount(0);
 });

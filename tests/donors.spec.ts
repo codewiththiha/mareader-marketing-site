@@ -11,17 +11,27 @@ interface Seen {
   posts: { orderId: string; name: string; message: string }[];
   donors: { name: string; message: string; amount: number; settledAt: number }[];
   orderStatus: string;
+  failPosts: number;
 }
 
 // Mock donation server; the order stays PENDING until flipped to SUCCESS.
 async function mockServer(page: Page, seed: Seen["donors"]): Promise<Seen> {
-  const seen: Seen = { posts: [], donors: [...seed], orderStatus: "PENDING" };
+  const seen: Seen = { posts: [], donors: [...seed], orderStatus: "PENDING", failPosts: 0 };
   const orderId = "MRDONOR0000000001";
 
   await page.route("**/api/donors**", async (route) => {
     const req = route.request();
     if (req.method() === "POST") {
       const body = req.postDataJSON() as { orderId: string; name: string; message: string };
+      if (seen.failPosts > 0) {
+        seen.failPosts -= 1;
+        await route.fulfill({
+          status: 502,
+          contentType: "application/json",
+          body: JSON.stringify({ error: "donors_unavailable" })
+        });
+        return;
+      }
       seen.posts.push(body);
       seen.donors.unshift({
         name: body.name,
@@ -167,4 +177,32 @@ test("the message is capped at its limit with a counter", async ({ page }) => {
   await page.getByTestId("donor-toggle").click();
   await page.getByTestId("donor-message").fill("x".repeat(300));
   await expect(page.getByTestId("donor-message")).toHaveValue("x".repeat(140));
+});
+
+test("a failed donor save retries and a reload does not post it again", async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 860 });
+  await page.addInitScript(() => {
+    if (!sessionStorage.getItem("seeded")) {
+      localStorage.clear();
+      sessionStorage.setItem("seeded", "1");
+    }
+  });
+  const seen = await mockServer(page, SEED);
+  seen.failPosts = 1;
+  await page.goto("/?support=local#/support");
+  await page.getByTestId("preset-1000").click();
+  await page.getByTestId("donor-toggle").click();
+  await page.getByTestId("donor-name").fill("Ma Hla");
+  await page.getByTestId("create-payment").click();
+  await expect(page.getByTestId("modal-order")).toBeVisible();
+  seen.orderStatus = "SUCCESS";
+  await expect(page.getByText("Payment received")).toBeVisible({ timeout: 15_000 });
+  await expect.poll(() => seen.posts.length, { timeout: 10_000 }).toBe(1);
+  const saved = await page.evaluate(() =>
+    JSON.parse(localStorage.getItem("mareader-donation") ?? "{}")
+  );
+  expect(saved.donorRecorded).toBe(true);
+  await page.reload({ waitUntil: "networkidle" });
+  await page.waitForTimeout(800);
+  expect(seen.posts).toHaveLength(1);
 });

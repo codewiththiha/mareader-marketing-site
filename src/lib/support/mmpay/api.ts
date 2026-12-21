@@ -1,7 +1,4 @@
-// Typed calls to the MMPay donation Worker, which holds the MMPay keys.
-const DONATION_API =
-  (import.meta.env.VITE_DONATION_API as string | undefined) ??
-  "https://mmpay-webhook.kt007441.workers.dev";
+// Typed calls to the MMPay donation Worker, proxied through /api on the site.
 export type OrderStatus = "PENDING" | "SUCCESS" | "FAILED" | "REFUNDED" | "CANCELLED" | "EXPIRED";
 
 export interface Checkout {
@@ -20,13 +17,24 @@ export interface OrderState {
   transactionRefId: string | null;
 }
 
+export type ApiErrorKind = "http" | "network" | "timeout" | "blocked" | "bad_response";
+
 export class ApiError extends Error {
   constructor(
     readonly status: number,
-    readonly code: string
+    readonly code: string,
+    readonly kind: ApiErrorKind = "http",
+    readonly retryAfter?: number
   ) {
     super(code);
+    this.name = "ApiError";
   }
+}
+
+function retryAfterOf(response: Response, body: Record<string, unknown>): number | undefined {
+  const header = response.headers.get("retry-after")?.trim();
+  if (header && /^\d+$/.test(header)) return Number(header);
+  return typeof body.retryAfter === "number" ? body.retryAfter : undefined;
 }
 
 // Stalled requests are abandoned so the page never waits forever.
@@ -34,13 +42,58 @@ async function call<T>(path: string, init: RequestInit = {}, timeoutMs = 10_000)
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
-    const response = await fetch(`${DONATION_API}${path}`, {
-      ...init,
-      signal: controller.signal,
-      headers: { "content-type": "application/json", ...(init.headers as Record<string, string>) }
-    });
-    const body = (await response.json().catch(() => ({}))) as Record<string, unknown>;
-    if (!response.ok) throw new ApiError(response.status, String(body.error ?? "request_failed"));
+    const headers: Record<string, string> = {
+      ...(init.body !== undefined ? { "content-type": "application/json" } : {}),
+      ...(init.headers as Record<string, string> | undefined)
+    };
+    let response: Response;
+    let text: string;
+    try {
+      response = await fetch(path, {
+        ...init,
+        signal: controller.signal,
+        headers
+      });
+      text = await response.text();
+    } catch (err) {
+      if (controller.signal.aborted || (err instanceof DOMException && err.name === "AbortError")) {
+        throw new ApiError(0, "timeout", "timeout");
+      }
+      throw new ApiError(0, "network", "network");
+    }
+    const trimmed = text.trim();
+    const body: Record<string, unknown> = {};
+    if (trimmed) {
+      let parsed: unknown;
+      let ok = true;
+      try {
+        parsed = JSON.parse(trimmed);
+      } catch {
+        ok = false;
+      }
+      if (!ok) {
+        const html = /^<(!doctype|html|head|body|script)/i.test(trimmed);
+        if (response.ok || html) {
+          throw new ApiError(
+            response.status,
+            html ? "blocked_response" : "bad_response",
+            html ? "blocked" : "bad_response"
+          );
+        }
+      } else if (parsed !== null && typeof parsed === "object" && !Array.isArray(parsed)) {
+        Object.assign(body, parsed as Record<string, unknown>);
+      } else if (response.ok) {
+        throw new ApiError(response.status, "bad_response", "bad_response");
+      }
+    }
+    if (!response.ok) {
+      throw new ApiError(
+        response.status,
+        String(body.error ?? "request_failed"),
+        "http",
+        retryAfterOf(response, body)
+      );
+    }
     return body as T;
   } finally {
     clearTimeout(timer);
@@ -52,12 +105,18 @@ export function createCheckout(checkoutId: string, amount: number): Promise<Chec
   return call<Checkout>(
     "/api/checkout",
     { method: "POST", body: JSON.stringify({ checkoutId, amount }) },
-    15_000
+    20_000
   );
 }
 
-export function getOrder(orderId: string): Promise<OrderState> {
-  return call<OrderState>(`/api/orders/${encodeURIComponent(orderId)}`);
+export function getOrder(orderId: string, waitSeconds = 0): Promise<OrderState> {
+  const query =
+    waitSeconds > 0 ? `?wait=${Math.min(Math.max(Math.round(waitSeconds), 0), 20)}` : "";
+  return call<OrderState>(
+    `/api/orders/${encodeURIComponent(orderId)}${query}`,
+    {},
+    waitSeconds > 0 ? waitSeconds * 1000 + 10_000 : 10_000
+  );
 }
 
 export function cancelOrder(

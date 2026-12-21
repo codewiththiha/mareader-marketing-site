@@ -7,6 +7,9 @@ import { defineConfig } from "vite";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+// Dev and preview proxy /api to the Worker, matching vercel.json in production.
+const DONATION_ORIGIN = process.env.DONATION_API ?? "https://mmpay-webhook.kt007441.workers.dev";
+const apiProxy = { "/api": { target: DONATION_ORIGIN, changeOrigin: true } };
 
 export default defineConfig({
   base: "./",
@@ -18,10 +21,12 @@ export default defineConfig({
   },
   server: {
     host: "0.0.0.0",
-    allowedHosts: true
+    allowedHosts: true,
+    proxy: apiProxy
   },
   preview: {
     host: "0.0.0.0",
-    allowedHosts: true
+    allowedHosts: true,
+    proxy: apiProxy
   }
 });

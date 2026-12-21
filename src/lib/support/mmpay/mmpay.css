@@ -285,6 +285,12 @@
   text-align: right;
 }
 
+.mmpay .mp-check {
+  width: 100%;
+  justify-content: center;
+  height: 44px;
+  margin-top: 8px;
+}
 .mmpay .mp-actions {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);

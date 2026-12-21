@@ -1,6 +1,5 @@
 <script lang="ts">
   // Header — nav pill, theme toggle and the platform download
-  import Logo from "./Logo.svelte";
   import Pill from "./Pill.svelte";
   import ThemeToggle from "./ThemeToggle.svelte";
   import PlatformMark from "./icons/PlatformMark.svelte";
@@ -39,7 +38,6 @@
 <header class="hdr">
   <div class="hdr-in">
     <a href={href("home")} class="hdr-brand" aria-label="Mareader — home">
-      <Logo size={28} />
       <span class="hdr-word">Mareader</span>
     </a>
     <div class="hdr-right">

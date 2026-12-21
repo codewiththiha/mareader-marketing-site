@@ -77,10 +77,9 @@ test("mac arch toggle switches the asset", async ({ page }) => {
 
 test("nav pill routes between pages", async ({ page }) => {
   await page.goto("/", { waitUntil: "networkidle" });
-  await expect(page.locator(".ftr").getByRole("link", { name: "GitHub" })).toHaveAttribute(
-    "href",
-    "https://github.com/codewiththiha/mareader"
-  );
+  await expect(
+    page.locator(".ftr").getByRole("link", { name: "GitHub source", exact: true })
+  ).toHaveAttribute("href", "https://github.com/codewiththiha/mareader");
   await page.locator(".hdr").getByRole("link", { name: "Releases" }).click();
   await expect(page).toHaveURL(/#\/releases/);
   await expect(page.getByRole("heading", { name: "Release notes." })).toBeVisible();

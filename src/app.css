@@ -1447,47 +1447,96 @@ button:hover .pm-tux {
 /* ───────── footer ───────── */
 .ftr {
   border-top: 1px solid var(--hair);
-  padding: 30px 20px;
-}
-@media (min-width: 640px) {
-  .ftr {
-    padding: 30px 40px;
-  }
+  padding: 56px 20px 28px;
 }
 .ftr-in {
   max-width: 1100px;
   margin: 0 auto;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: space-between;
-  gap: 14px;
-  font-size: 13px;
   color: var(--fg2);
+  font-size: 14px;
 }
-@media (min-width: 640px) {
-  .ftr-in {
-    flex-direction: row;
+.ftr-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 40px;
+}
+@media (min-width: 760px) {
+  .ftr {
+    padding: 72px 40px 32px;
+  }
+  .ftr-grid {
+    grid-template-columns: minmax(0, 1.6fr) repeat(3, minmax(0, 1fr));
+    gap: 48px;
   }
 }
-.ftr-brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
+.ftr-name {
+  margin: 0;
+  color: var(--fg);
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
 }
-.ftr-links {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 20px;
+.ftr-slogan {
+  margin: 14px 0 0;
+  color: var(--fg);
+  font-size: 15px;
+  font-weight: 500;
 }
-.ftr-links a {
+.ftr-about {
+  max-width: 380px;
+  margin: 8px 0 0;
+  line-height: 1.6;
+}
+.ftr-status {
+  margin: 18px 0 0;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+}
+.ftr-col {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ftr-head {
+  margin: 0 0 4px;
+  color: var(--fg);
+  font-size: 14px;
+  font-weight: 600;
+}
+.ftr-col a {
   color: var(--fg2);
   text-decoration: none;
   transition: color 0.25s;
 }
-.ftr-links a:hover {
+.ftr-col a:hover {
   color: var(--fg);
+}
+.ftr-arrow {
+  margin-left: 3px;
+  font-size: 12px;
+}
+.ftr-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 48px;
+  padding-top: 22px;
+  border-top: 1px solid var(--hair);
+  font-size: 13px;
+}
+.ftr-meta p {
+  margin: 0;
+}
+.ftr-mono {
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 12px;
+}
+@media (min-width: 640px) {
+  .ftr-meta {
+    flex-direction: row;
+    justify-content: space-between;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {

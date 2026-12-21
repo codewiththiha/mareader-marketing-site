@@ -2,6 +2,9 @@
   // MmqrCode — standard black modules on white, with a four-module quiet zone
   import qrcode from "qrcode-generator";
 
+  // Encode UTF-8 so Burmese merchant text keeps its EMVCo CRC valid.
+  qrcode.stringToBytes = (s) => Array.from(new TextEncoder().encode(s));
+
   let {
     value,
     size = 232,

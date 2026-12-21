@@ -15,3 +15,5 @@ eval-report.md
 .cache
 core
 probe-*.mjs
+.vercel
+.env*

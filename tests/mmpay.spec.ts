@@ -275,6 +275,28 @@ test("cancel asks first and then closes the QR", async ({ page }) => {
   await expect(page.getByTestId("donate-form")).toBeVisible();
 });
 
+test("cancel confirmation buttons stay inside the card on mobile", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await mockBackend(page);
+  await open(page);
+  await pay(page, "1000");
+  const card = page.getByTestId("payment-card");
+  await page.getByTestId("cancel-payment").click();
+  const cardBox = await card.boundingBox();
+  const keep = await page.getByRole("button", { name: "Keep donation" }).boundingBox();
+  const confirm = await page.getByRole("button", { name: "Yes, cancel" }).boundingBox();
+  expect(cardBox).not.toBeNull();
+  expect(keep).not.toBeNull();
+  expect(confirm).not.toBeNull();
+  const bottom = cardBox!.y + cardBox!.height;
+  for (const box of [keep!, confirm!]) {
+    expect(box.x).toBeGreaterThanOrEqual(cardBox!.x);
+    expect(box.x + box.width).toBeLessThanOrEqual(cardBox!.x + cardBox!.width);
+    expect(box.y + box.height).toBeLessThanOrEqual(bottom);
+  }
+  expect(confirm!.y).toBeGreaterThanOrEqual(keep!.y + keep!.height);
+});
+
 test("a QR whose time ended while away is closed on return", async ({ page }) => {
   const backend = await mockBackend(page);
   await open(page);

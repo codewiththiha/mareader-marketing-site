@@ -294,7 +294,7 @@
 .mmpay .mp-actions > :only-child {
   grid-column: 1 / -1;
 }
-.mmpay .mp-actions > * {
+.mmpay .mp-actions > button {
   justify-content: center;
   width: 100%;
   min-width: 0;
@@ -305,6 +305,7 @@
   grid-column: 1 / -1;
   margin: 0;
   font-size: 14px;
+  line-height: 1.4;
   text-align: center;
   color: var(--fg);
 }
@@ -314,7 +315,7 @@
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
   gap: 8px;
 }
-.mmpay .mp-confirm-row > * {
+.mmpay .mp-confirm-row > button {
   justify-content: center;
   width: 100%;
   min-width: 0;

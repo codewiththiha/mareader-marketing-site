@@ -12,7 +12,9 @@
     failures,
     busy,
     checking,
+    checkError,
     onCancel,
+    onCheck,
     onDone
   }: {
     donation: Donation;
@@ -21,7 +23,9 @@
     failures: number;
     busy: boolean;
     checking: boolean;
+    checkError: string;
     onCancel: () => void;
+    onCheck: () => Promise<void>;
     onDone: () => void;
   } = $props();
 
@@ -48,8 +52,10 @@
   let frame = $state<HTMLDivElement | null>(null);
   let outcome = $state<HTMLElement | null>(null);
   let confirming = $state(false);
+  let checkingNow = $state(false);
 
   const pending = $derived(donation.status === "PENDING");
+  const ref = $derived(donation.transactionRefId?.trim() || null);
   const clock = $derived(
     `${String(Math.floor(left / 60)).padStart(2, "0")}:${String(left % 60).padStart(2, "0")}`
   );
@@ -76,6 +82,16 @@
   $effect(() => {
     if (!pending) outcome?.focus();
   });
+
+  async function checkNow(): Promise<void> {
+    if (checkingNow) return;
+    checkingNow = true;
+    try {
+      await onCheck();
+    } finally {
+      checkingNow = false;
+    }
+  }
 
   function saveBlob(blob: Blob, name: string): void {
     const url = URL.createObjectURL(blob);
@@ -137,8 +153,12 @@
 
   {#if !online}
     <p class="mp-warn" role="status">You're offline. The status updates when you reconnect.</p>
+  {:else if checkError}
+    <p class="mp-warn" role="status" data-testid="check-error">{checkError}</p>
   {:else if failures >= 3}
-    <p class="mp-warn" role="status">Can't reach the payment service. Still trying.</p>
+    <p class="mp-warn" role="status">
+      Can't reach the payment service. Try a VPN or switch Wi-Fi/mobile data. Still trying.
+    </p>
   {:else if checking}
     <p class="mp-warn" role="status" data-testid="checking">
       Time is up. Checking with the bank before this QR closes.
@@ -184,9 +204,7 @@
         </div>
         <div class="mp-row">
           <span>MMQR Ref No</span>
-          <code data-testid="modal-ref"
-            >{donation.transactionRefId ?? (pending ? "Awaiting payment" : "None")}</code
-          >
+          <code data-testid="modal-ref">{ref ?? (pending ? "Awaiting payment" : "None")}</code>
         </div>
         {#if !pending}
           <div class="mp-row">
@@ -195,6 +213,18 @@
           </div>
         {/if}
       </div>
+
+      {#if pending}
+        <button
+          type="button"
+          class="btn-ghost mp-check"
+          onclick={checkNow}
+          disabled={checkingNow || busy}
+          data-testid="check-again"
+        >
+          {checkingNow ? "Checking…" : "Check again"}
+        </button>
+      {/if}
 
       <div class="mp-actions">
         {#if pending && confirming}

@@ -13,6 +13,7 @@ export interface Donation {
   transactionRefId: string | null;
   settledAt: number | null;
   donor?: Donor;
+  donorRecorded?: boolean;
 }
 
 export interface Intent {

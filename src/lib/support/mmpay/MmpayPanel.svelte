@@ -1,6 +1,6 @@
 <script lang="ts">
   // MmpayPanel — the Myanmar donation: the amount form, then the open payment
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import "@/lib/components/skeletons/skeleton.css";
   import DonateForm from "./DonateForm.svelte";
   import PaymentCard from "./PaymentCard.svelte";
@@ -12,7 +12,8 @@
     refresh,
     remainingSeconds,
     session,
-    start
+    start,
+    watch
   } from "./session.svelte";
   import "./mmpay.css";
 
@@ -20,15 +21,21 @@
 
   onMount(() => start());
 
-  // Ticks the clock and polls the order only while a payment is open.
+  // Ticks the clock while a payment is open.
   $effect(() => {
     if (session.phase !== "pending") return;
     session.now = Date.now();
     const tick = setInterval(() => (session.now = Date.now()), 1000);
-    const poll = setInterval(() => void refresh(), 4000);
+    return () => clearInterval(tick);
+  });
+
+  // Long-polls the order so a webhook settles the page right away.
+  $effect(() => {
+    if (session.phase !== "pending") return;
+    let stopped = false;
+    void untrack(() => watch(() => stopped));
     return () => {
-      clearInterval(tick);
-      clearInterval(poll);
+      stopped = true;
     };
   });
 
@@ -59,6 +66,8 @@
       failures={session.failures}
       busy={session.busy}
       checking={session.checking}
+      checkError={session.checkError}
+      onCheck={refresh}
       onCancel={cancel}
       onDone={done}
     />

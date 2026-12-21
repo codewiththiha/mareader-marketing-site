@@ -27,7 +27,10 @@
         <span>Mareader</span>
       </p>
     {/if}
-    <h1 id="hero-title">Read the way <span>your eyes like.</span></h1>
+    <h1 id="hero-title">
+      <span>Read what you love.</span>
+      <span>Grow your English.</span>
+    </h1>
     <p class="hero-description">
       A calm reader for PDF and EPUB, with themes, panes, AI and voices that bend to you.
     </p>

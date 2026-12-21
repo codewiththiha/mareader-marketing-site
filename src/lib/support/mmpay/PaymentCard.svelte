@@ -14,7 +14,6 @@
     checking,
     checkError,
     onCancel,
-    onCheck,
     onDone
   }: {
     donation: Donation;
@@ -25,7 +24,6 @@
     checking: boolean;
     checkError: string;
     onCancel: () => void;
-    onCheck: () => Promise<void>;
     onDone: () => void;
   } = $props();
 
@@ -52,7 +50,6 @@
   let frame = $state<HTMLDivElement | null>(null);
   let outcome = $state<HTMLElement | null>(null);
   let confirming = $state(false);
-  let checkingNow = $state(false);
 
   const pending = $derived(donation.status === "PENDING");
   const ref = $derived(donation.transactionRefId?.trim() || null);
@@ -82,16 +79,6 @@
   $effect(() => {
     if (!pending) outcome?.focus();
   });
-
-  async function checkNow(): Promise<void> {
-    if (checkingNow) return;
-    checkingNow = true;
-    try {
-      await onCheck();
-    } finally {
-      checkingNow = false;
-    }
-  }
 
   function saveBlob(blob: Blob, name: string): void {
     const url = URL.createObjectURL(blob);
@@ -213,18 +200,6 @@
           </div>
         {/if}
       </div>
-
-      {#if pending}
-        <button
-          type="button"
-          class="btn-ghost mp-check"
-          onclick={checkNow}
-          disabled={checkingNow || busy}
-          data-testid="check-again"
-        >
-          {checkingNow ? "Checking…" : "Check again"}
-        </button>
-      {/if}
 
       <div class="mp-actions">
         {#if pending && confirming}

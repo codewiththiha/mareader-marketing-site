@@ -88,7 +88,7 @@
 .guide-kicker {
   margin: 0 0 10px;
   color: var(--gold);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -130,7 +130,7 @@
 .guide-step-number {
   padding-top: 3px;
   color: var(--gold);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
@@ -204,7 +204,7 @@
 .guide-maker-label {
   margin: 0 0 7px;
   color: var(--gold);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -216,11 +216,17 @@
   line-height: 1.6;
 }
 .guide-maker a {
+  position: relative;
   color: var(--fg);
   font-weight: 650;
   text-decoration: underline;
   text-decoration-color: var(--hair);
   text-underline-offset: 3px;
+}
+.guide-maker a::after {
+  content: "";
+  position: absolute;
+  inset: -13px -4px;
 }
 .guide-maker a:hover {
   text-decoration-color: currentColor;

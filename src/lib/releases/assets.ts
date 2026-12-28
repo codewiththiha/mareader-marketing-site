@@ -9,6 +9,8 @@ export type AssetKind =
   | "win-msi"
   | "linux-deb"
   | "linux-arm-deb"
+  | "linux-rpm"
+  | "linux-arm-rpm"
   | "linux-appimage"
   | "linux-arm-appimage"
   | "linux-arch"
@@ -24,6 +26,8 @@ const PATTERNS: [RegExp, AssetKind][] = [
   [/(?:^|[_-])(?:x64|x86_64|amd64)(?:[_-][^/]*)?\.msi$/i, "win-msi"],
   [/amd64\.deb$/i, "linux-deb"],
   [/(?:arm64|aarch64)\.deb$/i, "linux-arm-deb"],
+  [/x86_64\.rpm$/i, "linux-rpm"],
+  [/(?:arm64|aarch64)\.rpm$/i, "linux-arm-rpm"],
   [/x86_64\.appimage$/i, "linux-appimage"],
   [/(?:arm64|aarch64)\.appimage$/i, "linux-arm-appimage"],
   [/x86_64\.tar\.gz$/i, "linux-arch"],

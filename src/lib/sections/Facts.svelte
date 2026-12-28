@@ -8,7 +8,7 @@
       icon: Cpu,
       ico: "fact-cpu",
       title: "Light on your machine",
-      body: "A native app, not a webview. Pages render in a fraction of the memory browser-based readers need."
+      body: "A native app, not a webview. Pages use a fraction of the memory a browser-based reader needs."
     },
     {
       icon: BookOpen,

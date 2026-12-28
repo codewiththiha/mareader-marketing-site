@@ -16,6 +16,8 @@ test("unknown installer architectures are not mislabeled as x64", () => {
   expect(kindOf("mareader_0.0.9_arm64_en-US.msi")).toBeNull();
   expect(kindOf("mareader_0.0.9_arm64-setup.exe")).toBe("win-arm-exe");
   expect(kindOf("mareader_0.0.9_aarch64.AppImage")).toBe("linux-arm-appimage");
+  expect(kindOf("mareader-0.0.9-1.x86_64.rpm")).toBe("linux-rpm");
+  expect(kindOf("mareader-0.0.9-1.aarch64.rpm")).toBe("linux-arm-rpm");
 });
 
 test("first-launch guides follow the selected installer, not other release files", () => {
@@ -60,13 +62,15 @@ test("Other systems opens its own page and leaves every installer available", as
     "win-msi": /\.msi$/,
     "linux-deb": /amd64\.deb$/,
     "linux-arm-deb": /arm64\.deb$/,
+    "linux-rpm": /x86_64\.rpm$/,
+    "linux-arm-rpm": /aarch64\.rpm$/,
     "linux-appimage": /x86_64\.AppImage$/,
     "linux-arm-appimage": /aarch64\.AppImage$/,
     "linux-arch": /x86_64\.tar\.gz$/,
     "linux-arm-arch": /aarch64\.tar\.gz$/,
     "linux-pkgbuild": /\/PKGBUILD$/
   };
-  await expect(page.locator(".downloads-file")).toHaveCount(12);
+  await expect(page.locator(".downloads-file")).toHaveCount(14);
   for (const [kind, pattern] of Object.entries(files)) {
     const file = page.locator(`[data-kind="${kind}"]`);
     await expect(file).toBeVisible();
@@ -76,6 +80,10 @@ test("Other systems opens its own page and leaves every installer available", as
     "href",
     /\/SHA256SUMS$/
   );
+  await expect(page.locator(".downloads-extra")).toHaveCount(1);
+  await expect(
+    page.locator('.downloads-system[data-os="linux"] [data-kind="linux-rpm"]')
+  ).toBeVisible();
   await expect(page.locator('[data-kind="linux-pkgbuild"]')).toContainText("773 B");
   await page.locator('.downloads-system[data-os="mac"] summary').click();
   await expect(page.locator('.downloads-system[data-os="mac"] details p')).toContainText(
@@ -107,7 +115,7 @@ for (const [os, label] of [
     );
     await expect(page.locator('[data-testid="download-detection"]')).toHaveCount(0);
     await expect(page.getByText(/is highlighted for you/i)).toHaveCount(0);
-    await expect(page.locator(".downloads-file")).toHaveCount(12);
+    await expect(page.locator(".downloads-file")).toHaveCount(14);
   });
 }
 
@@ -192,7 +200,7 @@ test("unknown systems use the downloads route from the hero, header and footer",
   await page.locator('[data-testid="hero-dl"]').click();
   await expect(page.locator(".downloads-system.detected")).toHaveCount(0);
   await expect(page.locator('[data-testid="download-detection"]')).toContainText("desktop app");
-  await expect(page.locator(".downloads-file")).toHaveCount(12);
+  await expect(page.locator(".downloads-file")).toHaveCount(14);
 });
 
 for (const [name, ua, touches, hintedPlatform] of [
@@ -226,7 +234,7 @@ for (const [name, ua, touches, hintedPlatform] of [
     await expect(page.locator(".downloads-system")).toHaveCount(3);
     await expect(page.locator(".downloads-system.detected")).toHaveCount(0);
     await expect(page.locator(".downloads-badge")).toHaveCount(0);
-    await expect(page.locator(".downloads-file")).toHaveCount(12);
+    await expect(page.locator(".downloads-file")).toHaveCount(14);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
       320
     );

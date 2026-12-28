@@ -55,7 +55,7 @@
 <section class="showcase" id="features" aria-labelledby="features-title">
   <div class="wrap">
     <header class="showcase-heading">
-      <h2 id="features-title">Good reading lives in the details.</h2>
+      <h2 id="features-title">The details that make reading better.</h2>
     </header>
     {#each PREVIEWS as preview, index (preview.id)}
       <article class="feature-row" class:reverse={index % 2 === 0}>
@@ -84,8 +84,8 @@
     <div use:reveal class="reveal pitch-head">
       <h2 class="pitch-h">Made for the long read.</h2>
       <p class="pitch-p">
-        A native reader built to stay out of your way, with your books close at hand and the page
-        taking centre stage.
+        A native reader that stays out of your way, with your books close at hand and the page in
+        front of you.
       </p>
     </div>
     <Facts />

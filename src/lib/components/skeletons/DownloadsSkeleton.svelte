@@ -29,6 +29,8 @@
       files: [
         "Debian / Ubuntu",
         "Debian / Ubuntu · ARM64",
+        "Fedora / RHEL",
+        "Fedora / RHEL · ARM64",
         "AppImage",
         "AppImage · ARM64",
         "Arch package",
@@ -54,16 +56,14 @@
     <div class="downloads-intro-copy">
       <h1 class="downloads-title"><span class="ghost">Download Mareader.</span></h1>
       <p class="downloads-lede">
-        <span class="ghost"
-          >A calm place for your books, made for your desktop. Choose a version and settle in.</span
-        >
+        <span class="ghost">A calm place for your books, made for your desktop.</span>
       </p>
     </div>
     <div class="downloads-release" aria-hidden="true">
       <span class="downloads-release-label"><span class="ghost">Latest release</span></span>
       <div class="downloads-release-version">
-        <strong><span class="ghost">v0.0.7</span></strong>
-        <span><span class="ghost">17 Nov 2026</span></span>
+        <strong><span class="ghost">v0.0.9</span></strong>
+        <span><span class="ghost">25 Dec 2026</span></span>
       </div>
       <a href="#downloads" tabindex="-1" aria-hidden="true" onclick={(e) => e.preventDefault()}>
         <span class="ghost">Release notes</span>
@@ -129,7 +129,7 @@
   <section class="downloads-extras" aria-hidden="true">
     <div>
       <h2><span class="ghost">More from this release</span></h2>
-      <p><span class="ghost">Checksums and any other files published with v0.0.7.</span></p>
+      <p><span class="ghost">Checksums and any other files published with v0.0.9.</span></p>
     </div>
     <div class="downloads-extra-list">
       <div class="downloads-extra">

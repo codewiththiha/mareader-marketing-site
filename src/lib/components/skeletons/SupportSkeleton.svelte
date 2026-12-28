@@ -29,8 +29,7 @@
     "I come from a middle-class family in a developing country, and making Mareader takes time and resources. If you’re able to give, even a small donation helps me keep working on it and sharing it freely.",
     "No pressure, though. If donating isn’t possible, that’s completely okay. Reading with Mareader, sharing it with a friend, or sending a kind word means a lot, too. Thank you for being here."
   ];
-  const evmNote =
-    "One address receives on every chain above. Pick a network to open its explorer — the address never changes.";
+  const evmNote = "The address stays the same whichever network you pick.";
 </script>
 
 <div class="wrap page-pad" role="status" aria-busy="true" aria-label="Loading support page">
@@ -58,7 +57,7 @@
       <section class="card wallet-hero" aria-hidden="true">
         <div class="wallet-hero-copy">
           <h3 class="wallet-h">
-            <span class="sk wallet-icon"></span><span class="ghost">Ethereum &amp; EVM chains</span>
+            <span class="sk wallet-icon"></span><span class="ghost">Ethereum &amp; EVM</span>
           </h3>
           <p class="wallet-note"><span class="ghost">{evmNote}</span></p>
           <div class="chain-chips">
@@ -74,7 +73,7 @@
             >
             <span class="sk-copy"></span>
           </div>
-          <p class="explorer"><span class="ghost">Verify on Ethereum</span></p>
+          <p class="explorer"><span class="ghost">View on explorer</span></p>
         </div>
         <div class="wallet-hero-qr">
           <span class="sk sk-qr" style="--s: 192px"></span>
@@ -112,7 +111,7 @@
       </div>
       <p class="wallet-warn">
         <span class="ghost"
-          >Send each coin on its own network — tokens sent on the wrong chain are lost.</span
+          >Send each coin on its own network. Tokens sent on the wrong chain are lost.</span
         >
       </p>
     </div>

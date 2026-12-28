@@ -84,7 +84,7 @@
         {/if}
       {/each}
     </div>
-    <p class="dl-hint">Mareader is a desktop app — choose the installer for your computer.</p>
+    <p class="dl-hint">Mareader is a desktop app. Choose the installer for your computer.</p>
   {:else}
     <div class="dl-primary">
       <a class="btn-primary dl-btn" href={href("downloads")} data-testid="dl-choose">

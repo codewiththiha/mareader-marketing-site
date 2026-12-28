@@ -208,7 +208,7 @@ test("download saves the QR as a PNG", async ({ page }) => {
   await pay(page, "1000");
   const [download] = await Promise.all([
     page.waitForEvent("download"),
-    page.getByRole("button", { name: "Download QR Code" }).click()
+    page.getByRole("button", { name: "Download QR code" }).click()
   ]);
   expect(download.suggestedFilename()).toMatch(/\.png$/);
 });

@@ -1,8 +1,20 @@
 <script lang="ts">
   // ReleasesSkeleton — Releases page layout with real copy as pulsing text
   import "./skeleton.css";
-  const versions = ["v0.0.7", "v0.0.6", "v0.0.5", "v0.0.4", "v0.0.3", "v0.0.2", "v0.0.1"];
+  const versions = [
+    "v0.0.9",
+    "v0.0.8",
+    "v0.0.7",
+    "v0.0.6",
+    "v0.0.5",
+    "v0.0.4",
+    "v0.0.3",
+    "v0.0.2",
+    "v0.0.1"
+  ];
   const dates = [
+    "25 Dec 2026",
+    "17 Dec 2026",
     "17 Nov 2026",
     "17 Nov 2026",
     "29 Oct 2026",
@@ -12,46 +24,50 @@
     "16 Oct 2026"
   ];
   const news = [
-    "Unified word lookup and AI context cards with CEFR badges, IPA pronunciation, keyboard paging, and in-place tabs.",
-    "Searchable AI model autocomplete with keyboard navigation and a Use default address toggle for built-in providers.",
-    "Smooth animated checkboxes across settings and menus, plus a streamlined Vocabulary shading picker.",
-    "Live GPU theme and paper-blend transitions with background settings saving so UI animations stay fluid."
+    "Online Library: browse built-in and custom OPDS catalogs, search whole catalogs, and stream downloads in one sheet.",
+    "Downloads now appear in the corner activity stack alongside other background jobs.",
+    "Backup copies books as native files with metadata and asks before overwrite; the metadata editor is one rebuilt sheet.",
+    "One scrollbar style in vocabulary lists and library sheets, plus drag handles on catalog cards.",
+    "Fedora joins the installers: an .rpm now sits beside the .deb, AppImage, and pacman packages."
   ];
   const fixes = [
-    "Eliminated animation hitches when toggling Paper blend, themes, or colours and modal flicker when switching voices.",
-    "Kept the read-aloud player anchored cleanly along the bottom edge instead of jumping upward over popups.",
-    "Coordinated the floating Find bar and menus so opening one automatically dismisses the other.",
-    "Kept Windows and Linux window control icons steady on hover and aligned the API key Add row in AI settings."
+    "A download that finishes while the activity stack is closed remains visible until it has been seen.",
+    "Menus stay aligned under scrolling content and close cleanly; a 401 names the sign-in it needs.",
+    "Modal sheets fit short content and grow back, and the metadata editor opens without waiting for a resize."
   ];
   const fileNames = [
     "macOS · Apple Silicon",
-    "Arch · PKGBUILD",
-    "AppImage · ARM64",
-    "Debian / Ubuntu · x86_64",
-    "Debian / Ubuntu · ARM64",
-    "Windows · x64 MSI",
-    "Arch · x86_64 tar.gz",
     "macOS · Intel",
+    "Arch · PKGBUILD",
     "Checksums",
+    "Fedora / RHEL · ARM64",
+    "Fedora / RHEL · x86_64",
+    "AppImage · ARM64",
     "Arch · ARM64 tar.gz",
+    "Debian / Ubuntu · x86_64",
     "Windows · ARM64 installer",
+    "Debian / Ubuntu · ARM64",
     "Windows · x64 installer",
-    "AppImage · x86_64"
+    "Windows · x64 MSI",
+    "AppImage · x86_64",
+    "Arch · x86_64 tar.gz"
   ];
   const sizes = [
-    "28 MB",
+    "31 MB",
+    "34 MB",
     "773 B",
-    "30 MB",
-    "33 MB",
-    "31 MB",
-    "32 MB",
-    "33 MB",
-    "30 MB",
     "1 KB",
-    "31 MB",
-    "21 MB",
+    "27 MB",
+    "29 MB",
+    "33 MB",
+    "35 MB",
+    "38 MB",
     "24 MB",
-    "32 MB"
+    "35 MB",
+    "27 MB",
+    "36 MB",
+    "36 MB",
+    "38 MB"
   ];
 </script>
 
@@ -76,7 +92,7 @@
   <section class="rel-files-section" aria-hidden="true">
     <div class="rel-files-heading">
       <h3><span class="ghost">Files in this release</span></h3>
-      <span><span class="ghost">13 files</span></span>
+      <span><span class="ghost">15 files</span></span>
     </div>
     <div class="rel-files">
       {#each fileNames as name, i (name)}
@@ -98,14 +114,16 @@
 >
   <header class="rel-intro">
     <h1><span class="ghost">Release notes.</span></h1>
-    <p><span class="ghost">Every build of Mareader, what changed, and which file to take.</span></p>
+    <p>
+      <span class="ghost">Every build of Mareader, what changed, and which file to download.</span>
+    </p>
   </header>
 
   <div class="rel-desktop">
     <aside class="rel-outline" aria-hidden="true">
       <div class="rel-outline-head">
         <h2><span class="ghost">Versions</span></h2>
-        <span><span class="ghost">07</span></span>
+        <span><span class="ghost">09</span></span>
       </div>
       <div class="rel-tabs">
         {#each versions as v, i (v)}
@@ -122,8 +140,8 @@
       <div class="rel-panel-head">
         <div>
           <p class="rel-kicker"><span class="ghost">Latest release</span></p>
-          <h2><span class="ghost">v0.0.7</span></h2>
-          <p class="rel-panel-date"><span class="ghost">17 Nov 2026</span></p>
+          <h2><span class="ghost">v0.0.9</span></h2>
+          <p class="rel-panel-date"><span class="ghost">25 Dec 2026</span></p>
         </div>
         <div class="rel-action">
           <span class="sk sk-btn" style="width: 177px"></span>
@@ -139,7 +157,7 @@
   <div class="rel-mobile" aria-hidden="true">
     <div class="rel-mobile-label">
       <span class="ghost">All versions</span>
-      <span><span class="ghost">07</span></span>
+      <span><span class="ghost">09</span></span>
     </div>
     {#each versions as v, i (v)}
       <section class="rel-mobile-row" class:open={i === 0}>

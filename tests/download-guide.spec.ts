@@ -210,7 +210,14 @@ test("Linux downloads, PKGBUILD and checksums never open a guide", async ({ page
   await expect(dialog).toBeHidden();
   await page.getByRole("link", { name: "Other systems" }).click();
   const historyLength = await page.evaluate(() => history.length);
-  for (const kind of ["linux-deb", "linux-arm-appimage", "linux-arch", "linux-pkgbuild"]) {
+  for (const kind of [
+    "linux-deb",
+    "linux-rpm",
+    "linux-arm-rpm",
+    "linux-arm-appimage",
+    "linux-arch",
+    "linux-pkgbuild"
+  ]) {
     await download(page, page.locator(`[data-kind="${kind}"]`));
     await expect(dialog).toBeHidden();
   }

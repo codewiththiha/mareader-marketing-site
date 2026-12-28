@@ -15,8 +15,7 @@
         <p class="ftr-name">Mareader</p>
         <p class="ftr-slogan">Read what you love. Grow your English.</p>
         <p class="ftr-about">
-          A beautiful, focused PDF and EPUB reader, with vocabulary and study tools that help new
-          words stick.
+          A PDF and EPUB reader with vocabulary and study tools that help new words stick.
         </p>
         <p class="ftr-status">
           {#if releases.latest}Latest release {releases.latest.tag} ·

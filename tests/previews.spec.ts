@@ -35,7 +35,7 @@ test("the hero fills the first viewport without scroll prompts", async ({ page }
   }
   await page.locator('[data-preview="appearance"]').scrollIntoViewIfNeeded();
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
-  await expect(page.getByRole("heading", { name: "Limitless themes." })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Paper, colour and grain." })).toBeVisible();
 });
 
 test("the hero has no backdrop or gradient and stays centred on every width", async ({ page }) => {

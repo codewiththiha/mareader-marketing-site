@@ -58,6 +58,18 @@
           format: "DEB"
         },
         {
+          kind: "linux-rpm",
+          name: "Fedora / RHEL",
+          detail: "x86_64 · Fedora, openSUSE and more",
+          format: "RPM"
+        },
+        {
+          kind: "linux-arm-rpm",
+          name: "Fedora / RHEL · ARM64",
+          detail: "aarch64 · Fedora, openSUSE and more",
+          format: "RPM"
+        },
+        {
           kind: "linux-appimage",
           name: "AppImage",
           detail: "x86_64 · Most distributions",
@@ -128,9 +140,7 @@
   <header class="downloads-intro">
     <div class="downloads-intro-copy">
       <h1 class="downloads-title">Download Mareader.</h1>
-      <p class="downloads-lede">
-        A calm place for your books, made for your desktop. Choose a version and settle in.
-      </p>
+      <p class="downloads-lede">A calm place for your books, made for your desktop.</p>
     </div>
     <div class="downloads-release">
       <span class="downloads-release-label">Latest release</span>

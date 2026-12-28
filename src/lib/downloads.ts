@@ -18,7 +18,9 @@ const META: Record<string, string> = {
   "win-arm-exe": "Windows 11 on ARM · installer",
   "win-msi": "MSI · managed machines",
   "linux-deb": "Debian/Ubuntu · x86_64 .deb",
-  "linux-arm-deb": "Debian/Ubuntu · ARM64 .deb"
+  "linux-arm-deb": "Debian/Ubuntu · ARM64 .deb",
+  "linux-rpm": "Fedora/RHEL · x86_64 .rpm",
+  "linux-arm-rpm": "Fedora/RHEL · ARM64 .rpm"
 };
 
 export function bestFor(os: OS, arch: "arm64" | "x64" | "", altKind?: AssetKind): Best | null {
@@ -62,6 +64,8 @@ export const KIND_LABEL: Record<string, string> = {
   "win-msi": "Windows · x64 MSI",
   "linux-deb": "Debian / Ubuntu · x86_64",
   "linux-arm-deb": "Debian / Ubuntu · ARM64",
+  "linux-rpm": "Fedora / RHEL · x86_64",
+  "linux-arm-rpm": "Fedora / RHEL · ARM64",
   "linux-appimage": "AppImage · x86_64",
   "linux-arm-appimage": "AppImage · ARM64",
   "linux-arch": "Arch · x86_64 tar.gz",
@@ -71,8 +75,8 @@ export const KIND_LABEL: Record<string, string> = {
 };
 
 export const FIRST_LAUNCH: Record<string, string> = {
-  mac: "Not signed or notarized yet: if macOS hesitates, open System Settings › Privacy & Security and choose Open Anyway. Once is enough.",
+  mac: "Not signed or notarized yet. If macOS warns you, open System Settings › Privacy & Security and choose Open Anyway. You only need to do this once.",
   windows:
-    "Not signed yet: if SmartScreen asks, choose More info, then Run anyway. Once is enough.",
-  linux: "Nothing to approve. The AppImage only needs chmod +x; the .deb installs as usual."
+    "Not signed yet. If SmartScreen asks, choose More info, then Run anyway. You only need to do this once.",
+  linux: "Nothing to approve. The AppImage only needs chmod +x; the .deb and .rpm install as usual."
 };

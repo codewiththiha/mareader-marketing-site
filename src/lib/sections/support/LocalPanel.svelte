@@ -4,10 +4,6 @@
 </script>
 
 <div class="local" data-testid="local-panel">
-  <p class="local-hello">
-    <span lang="my" class="mm-text">မင်္ဂလာပါ</span>
-    <span>— donate in kyat with any MMQR banking app.</span>
-  </p>
+  <p class="local-hello">Donate in kyat with any MMQR banking app.</p>
   <MmpayPanel />
-  <p class="local-thanks mm-text" lang="my">ကျေးဇူးတင်ပါတယ်။</p>
 </div>

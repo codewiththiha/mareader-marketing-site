@@ -1,0 +1,10 @@
+.env*
+.git
+.vercel
+node_modules
+dist
+screenshots
+test-results
+playwright-report
+coverage
+*.log

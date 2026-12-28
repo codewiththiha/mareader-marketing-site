@@ -93,9 +93,9 @@ test("nav pill routes between pages", async ({ page }) => {
 test("releases page opens on the latest build", async ({ page }) => {
   await page.goto("/#/releases", { waitUntil: "networkidle" });
   const panel = page.getByRole("tabpanel");
-  await expect(panel).toHaveAttribute("data-version", "v0.0.7");
-  await expect(panel.locator(".notes")).toContainText("Unified word lookup and AI context cards");
-  await expect(page.getByRole("tab", { name: /v0\.0\.7/ })).toHaveAttribute(
+  await expect(panel).toHaveAttribute("data-version", "v0.0.9");
+  await expect(panel.locator(".notes")).toContainText("Online Library");
+  await expect(page.getByRole("tab", { name: /v0\.0\.9/ })).toHaveAttribute(
     "aria-selected",
     "true"
   );

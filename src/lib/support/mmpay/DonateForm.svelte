@@ -104,12 +104,12 @@
 <form class="card mp-donate" onsubmit={submit} data-testid="donate-form">
   {#if locked}
     <p class="mp-notice" role="status" data-testid="retry-banner">
-      Your last payment of {formatMMK(retryAmount ?? 0)} did not finish preparing. Retry it below.
+      Your last payment of {formatMMK(retryAmount ?? 0)} didn't finish setting up. You can retry it below.
     </p>
   {/if}
 
   <div class="mp-section">
-    <p class="mp-label" id="donate-amount-label">Choose an amount</p>
+    <p class="mp-label" id="donate-amount-label">Amount</p>
     <div class="mp-presets" role="group" aria-labelledby="donate-amount-label">
       {#each PRESETS as amount (amount)}
         <button
@@ -127,7 +127,7 @@
   </div>
 
   <div class="mp-section">
-    <label class="mp-label" for="donate-custom">Or enter your own</label>
+    <label class="mp-label" for="donate-custom">Or enter a custom amount</label>
     <div class="mp-field">
       <input
         id="donate-custom"
@@ -161,7 +161,7 @@
       onclick={() => (donorOpen = !donorOpen)}
       data-testid="donor-toggle"
     >
-      <span>Add name and message</span>
+      <span>Add your name and a message</span>
       <span class="mp-disclose-hint">optional</span>
       <span class="mp-caret" aria-hidden="true">{donorOpen ? "−" : "+"}</span>
     </button>
@@ -176,7 +176,7 @@
             type="text"
             maxlength={NAME_MAX}
             autocomplete="name"
-            placeholder="Shown with your message"
+            placeholder="Shown in the donors list"
             bind:value={donorName}
             oninput={rememberDonor}
             disabled={locked || busy}
@@ -191,7 +191,7 @@
             id="donor-message"
             rows="3"
             maxlength={MESSAGE_MAX}
-            placeholder="Say something kind (optional)"
+            placeholder="Leave a short message"
             bind:value={donorMessage}
             oninput={rememberDonor}
             disabled={locked || busy}

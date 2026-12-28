@@ -12,17 +12,17 @@ export const PREVIEWS: Preview[] = [
   {
     id: "appearance",
     chapter: "Make it yours",
-    title: "Limitless themes.",
-    body: "Tint it, texture it, add grain. Find a look you love and save it as your own, for PDF and EPUB alike.",
+    title: "Paper, colour and grain.",
+    body: "Start from a preset or pick your own colours, then add texture and grain. Save the result as your own theme for PDF and EPUB.",
     details: ["Presets & custom colours", "PDF + EPUB"],
     imageAlt: "Mareader's appearance settings beside a sepia-toned book page.",
-    frameLabel: "The appearance studio"
+    frameLabel: "The appearance settings"
   },
   {
     id: "panes",
     chapter: "Make room",
     title: "More books, more room.",
-    body: "Read side by side in up to four panes. Keep the same look throughout, or give each pane its own.",
+    body: "Read side by side in up to four panes. Use the same theme throughout, or give each pane its own.",
     details: ["Up to four panes", "Per-pane themes"],
     imageAlt: "Four reading panes showing different books, PDFs and page themes.",
     frameLabel: "A space for every book"
@@ -31,7 +31,7 @@ export const PREVIEWS: Preview[] = [
     id: "dictionary",
     chapter: "Stay in the story",
     title: "A dictionary that reads the page.",
-    body: "Select a word and discover its meaning in context, without breaking the flow. Bring the model you trust.",
+    body: "Select a word to see what it means in context, without leaving the page. Use whichever model you trust.",
     details: ["Context-aware", "Your choice of model"],
     imageAlt: "A contextual dictionary card explaining a selected word in a book.",
     frameLabel: "A little more context"
@@ -40,7 +40,7 @@ export const PREVIEWS: Preview[] = [
     id: "models",
     chapter: "Your models, your rules",
     title: "Bring your own model.",
-    body: "Use Ollama, LM Studio or Apple's on-device models. Prefer a cloud provider? Bring your own keys and let the rotator handle the rest.",
+    body: "Use Ollama, LM Studio or Apple's on-device models. For a cloud provider, add your own keys and the built-in rotator switches between them, skipping any that are rate-limited or rejected.",
     details: ["Local models", "Key rotation"],
     imageAlt: "Mareader's AI model settings with local and cloud model providers.",
     frameLabel: "The models you choose"
@@ -49,7 +49,7 @@ export const PREVIEWS: Preview[] = [
     id: "voice",
     chapter: "Listen a little longer",
     title: "Read aloud, fully offline.",
-    body: "Download a voice once, then listen anywhere. Follow along as Mareader highlights the words for you.",
+    body: "Download a voice once, then listen anywhere. Mareader highlights the words as it reads.",
     details: ["Offline voices", "Read-along highlighting"],
     imageAlt: "A read-aloud player and highlighted words on a book page.",
     frameLabel: "A book, in your ears"

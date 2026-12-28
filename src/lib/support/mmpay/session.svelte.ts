@@ -148,7 +148,7 @@ function pollProblem(err: unknown): string {
       return "Checking the payment timed out. Trying again. Use a VPN or switch Wi-Fi/mobile data if it keeps happening.";
     }
     if (err.kind === "network" || err.kind === "blocked" || err.kind === "bad_response") {
-      return "Can't reach the payment service from this network. In Myanmar, some ISPs block payment services: try a VPN or switch Wi-Fi/mobile data. Retrying automatically.";
+      return "Can't reach the payment service from this network. In Myanmar, some ISPs block payment services, so try a VPN or switch to Wi-Fi/mobile data. Retrying automatically.";
     }
     if (err.status === 502) {
       return "MyanMyanPay didn't respond just now. Retrying automatically.";
@@ -166,7 +166,7 @@ function prepareNotice(err: unknown): string {
       return "The payment server timed out. Try a VPN or switch Wi-Fi/mobile data, then Retry. Retrying reuses the same payment, so no duplicate is created.";
     }
     if (err.kind === "network" || err.kind === "blocked" || err.kind === "bad_response") {
-      return "Can't reach the payment server from this network. In Myanmar, some ISPs block payment services: try a VPN or switch Wi-Fi/mobile data, then Retry. No duplicate payment will be created.";
+      return "Can't reach the payment server from this network. In Myanmar, some ISPs block payment services, so try a VPN or switch to Wi-Fi/mobile data, then Retry. No duplicate payment will be created.";
     }
     if (err.status === 429) {
       const wait = err.retryAfter ? ` Wait ${err.retryAfter}s` : " Wait a few minutes";
@@ -176,7 +176,7 @@ function prepareNotice(err: unknown): string {
       return "MyanMyanPay didn't respond. Check your connection or turn on a VPN, then Retry. No duplicate payment will be created.";
     }
     if (err.status === 503) {
-      return "Donations are not configured right now. Please try again later.";
+      return "Donations aren't available right now. Please try again later.";
     }
   }
   return "Connection problem. Retry reuses the same payment, so no duplicate is created. If it keeps failing, try a VPN or switch networks.";
@@ -353,7 +353,7 @@ export async function cancel(): Promise<void> {
     if (FINAL_STATUSES.includes(result.status)) settle(result.status, d.transactionRefId);
     else await refresh();
   } catch {
-    session.notice = "Could not cancel just now. Try again.";
+    session.notice = "Couldn't cancel just now. Try again.";
     await refresh();
   } finally {
     session.busy = false;

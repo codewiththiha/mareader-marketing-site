@@ -245,6 +245,7 @@
     margin-top: 18px;
   }
   .chip {
+    min-height: 40px;
     padding: 7px 13px;
     border: 1px solid var(--hair);
     border-radius: 999px;
@@ -276,14 +277,7 @@
     border-radius: 18px;
     line-height: 0;
   }
-  :global(.dark) .w-qr {
-    background: color-mix(in srgb, var(--fg) 5%, var(--card));
-    border: 1px solid var(--hair);
-    padding: 11px;
-  }
-  :global(.dark) .w-qr :global(.qr) {
-    color: #efeadf;
-  }
+
   .w-addr {
     display: flex;
     flex-direction: column;
@@ -305,10 +299,18 @@
     gap: 14px;
   }
   .explorer {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
     color: var(--fg2);
     font-size: 14px;
     text-decoration: underline;
     text-underline-offset: 3px;
+  }
+  .explorer::after {
+    content: "";
+    position: absolute;
+    inset: -10px -4px;
   }
   .wallet-warn {
     color: var(--fg2);
@@ -321,10 +323,24 @@
     }
     .w-list {
       flex-direction: row;
-      overflow-x: auto;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .w-mark,
+    .w-ghost {
+      display: none;
     }
     .w-item {
       white-space: nowrap;
+    }
+    .w-item.on {
+      background: var(--card);
+      box-shadow:
+        0 1px 5px rgba(0, 0, 0, 0.13),
+        0 0 0 1px var(--hair);
+    }
+    :global(.dark) .w-item.on {
+      background: color-mix(in srgb, var(--fg) 9%, var(--card));
     }
     .w-card {
       padding: 22px;

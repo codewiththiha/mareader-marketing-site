@@ -102,7 +102,7 @@
 .rel-tab-latest {
   align-self: center;
   color: var(--gold);
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.03em;
 }
@@ -128,7 +128,7 @@
 .rel-kicker {
   margin: 0 0 11px;
   color: var(--gold);
-  font-size: 10.5px;
+  font-size: 11px;
   font-weight: 650;
   letter-spacing: 0.09em;
   text-transform: uppercase;
@@ -181,6 +181,7 @@
   --pm-cutout: var(--btn);
 }
 .rel-action-all {
+  position: relative;
   display: inline-flex;
   min-height: 24px;
   align-items: center;
@@ -190,6 +191,11 @@
   text-decoration: underline;
   text-decoration-color: var(--hair);
   text-underline-offset: 3px;
+}
+.rel-action-all::after {
+  content: "";
+  position: absolute;
+  inset: -9px -4px;
 }
 .rel-action-all:hover {
   color: var(--fg);
@@ -329,7 +335,7 @@
     align-self: flex-start;
     padding-top: 5px;
     color: var(--gold);
-    font-size: 10px;
+    font-size: 11px;
     font-weight: 650;
     font-variant-numeric: tabular-nums;
     letter-spacing: 0.08em;

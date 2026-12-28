@@ -218,7 +218,7 @@
             </button>
           </div>
         {:else if pending}
-          <button type="button" class="btn-primary" onclick={download}>Download QR Code</button>
+          <button type="button" class="btn-primary" onclick={download}>Download QR code</button>
           <button
             type="button"
             class="btn-ghost"

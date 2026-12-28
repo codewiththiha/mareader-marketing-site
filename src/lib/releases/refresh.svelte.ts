@@ -2,9 +2,12 @@
 import { RELEASES, type Release } from "./data";
 
 const API = "https://api.github.com/repos/codewiththiha/mareader/releases?per_page=30";
+const CACHE_KEY = "mareader-releases-cache";
+const TIMEOUT_MS = 8000;
 
 let all = $state<Release[]>(RELEASES);
 let live = $state(false);
+let inflight: Promise<void> | null = null;
 
 function shape(raw: Record<string, unknown>[]): Release[] {
   return raw
@@ -23,6 +26,45 @@ function shape(raw: Record<string, unknown>[]): Release[] {
     }));
 }
 
+function valid(value: unknown): value is Release[] {
+  if (!Array.isArray(value) || !value.length) return false;
+  return value.every((item) => {
+    const r = item as Record<string, unknown>;
+    return (
+      typeof r.tag === "string" &&
+      typeof r.date === "string" &&
+      typeof r.body === "string" &&
+      Array.isArray(r.assets)
+    );
+  });
+}
+
+// Keep the last good response so blocked networks never show old builds.
+function hydrate() {
+  try {
+    const raw = localStorage.getItem(CACHE_KEY);
+    if (!raw) return;
+    const cached: unknown = JSON.parse(raw);
+    if (valid(cached) && cached[0].date >= RELEASES[0].date) {
+      all = cached;
+      live = true;
+    }
+  } catch {
+    // unreadable cache: baked data stands
+  }
+}
+
+function remember(fresh: Release[]) {
+  try {
+    const payload = JSON.stringify(fresh);
+    if (localStorage.getItem(CACHE_KEY) !== payload) localStorage.setItem(CACHE_KEY, payload);
+  } catch {
+    // storage blocked or full: keep it in memory only
+  }
+}
+
+hydrate();
+
 export const releases = {
   get all(): Release[] {
     return all;
@@ -33,17 +75,31 @@ export const releases = {
   get live(): boolean {
     return live;
   },
-  async refresh(): Promise<void> {
-    try {
-      const res = await fetch(API, { headers: { Accept: "application/vnd.github+json" } });
-      if (!res.ok) return;
-      const fresh = shape(await res.json());
-      if (fresh.length) {
-        all = fresh;
-        live = true;
+  refresh(): Promise<void> {
+    if (inflight) return inflight;
+    inflight = (async () => {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+      try {
+        const res = await fetch(API, {
+          headers: { Accept: "application/vnd.github+json" },
+          cache: "no-store",
+          signal: controller.signal
+        });
+        if (!res.ok) return;
+        const fresh = shape(await res.json());
+        if (fresh.length) {
+          all = fresh;
+          live = true;
+          remember(fresh);
+        }
+      } catch {
+        // offline, slow or rate limited: baked or cached data stands
+      } finally {
+        clearTimeout(timer);
+        inflight = null;
       }
-    } catch {
-      // offline or rate limited: the baked data stands
-    }
+    })();
+    return inflight;
   }
 };

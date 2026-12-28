@@ -37,8 +37,8 @@ export const WALLETS: Wallet[] = [
     name: "Ethereum & EVM",
     address: EVM_ADDRESS,
     chains: EVM_CHAINS,
-    summary: "One address on every network below. Pick the one you send from.",
-    note: "Same address on all of these. Send from whichever you hold."
+    summary: "One address works on every network below. Pick the one you're sending from.",
+    note: "The address stays the same whichever network you pick."
   },
   {
     id: "btc",

@@ -146,7 +146,7 @@
 <div class="wrap page-pad releases-page">
   <header class="rel-intro">
     <h1>Release notes.</h1>
-    <p>Every build of Mareader, what changed, and which file to take.</p>
+    <p>Every build of Mareader, what changed, and which file to download.</p>
   </header>
 
   {#if selected}

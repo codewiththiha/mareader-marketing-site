@@ -185,7 +185,8 @@
         A little {system === "mac" ? "Mac" : "Windows"} <span>heads-up.</span>
       </h2>
       <p id="download-guide-description">
-        Thanks for giving Mareader a try. There’s just a little first-launch step to know about.
+        Thanks for trying Mareader. Here is what {system === "mac" ? "macOS" : "Windows"} may ask the
+        first time you open it.
       </p>
     </div>
 
@@ -206,9 +207,8 @@
           <div>
             <h3>If macOS raises a fuss.</h3>
             <p>
-              If Apple can’t verify the app, try opening it, then choose <strong>Open Anyway</strong
-              >
-              in System Settings › Privacy &amp; Security, if offered.
+              If Apple can’t verify the app, try opening it anyway. If macOS offers
+              <strong>Open Anyway</strong> under System Settings › Privacy &amp; Security, choose it.
             </p>
             <p>
               If macOS says it’s “damaged,” an unverified app can trigger that warning too. For a
